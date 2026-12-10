@@ -1,0 +1,11 @@
+{
+  "app_id": "spotifyremote",
+  "display_name": "Spotify Remote",
+  "version": "2.11.0",
+  "author": "personal",
+  "description": "Personal Spotify Remote over Wi-Fi: quiet partial-refresh pipeline, balanced top bar, 10-box segmented volume meter with circular mute, 3-card playlists with active highlight, device selector, and settings.",
+  "entry": "index.lua",
+  "api": "2.33",
+  "permissions": ["net"],
+  "requires": ["pointer"]
+}

@@ -1,0 +1,7 @@
+spotify.txt
+dist/spotify.txt
+build/
+*.spec
+__pycache__/
+*.pyc
+.venv/
