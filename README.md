@@ -1,8 +1,14 @@
 # Spotify Remote for Xteink X4 Pro
 
-An e-ink friendly **Spotify Remote** app for the **Xteink X4 Pro** running stock XTOS Licorice firmware. Control your Spotify playback over Wi-Fi right from your reader.
+An e-ink friendly **Spotify Remote** app for the **Xteink X4 Pro**. Control your Spotify playback over Wi-Fi right from your reader.
 
-> **Note:** Spotify's Web API requires a **Spotify Premium** account for playback control (Play/Pause, Skip, Shuffle, Repeat, Volume, switching devices, and starting playlists).
+---
+
+## Prerequisites
+
+- **Xteink X4 Pro** running **stock XTOS Licorice firmware only** *(not compatible with custom firmwares)*.
+- **Spotify Premium** account *(required by Spotify's Web API for playback control: Play/Pause, Skip, Shuffle, Repeat, Volume, switching devices, and starting playlists)*.
+- **Wi-Fi** connection on your X4 Pro.
 
 ---
 
