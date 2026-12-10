@@ -32,8 +32,6 @@ A personal, e-ink friendly **Spotify Remote** mini-app (`.xtapp`) for the **Xtei
 
 ## Step 1: Get your Spotify credentials (`spotify.txt`)
 
-> **Upgrading from v1.0?** Because v2.0 reads your saved playlists, please re-run `python get_spotify_token.py` once to grant the new `playlist-read-private` and `playlist-read-collaborative` scopes and copy the updated `spotify.txt` to your X4 Pro.
-
 1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in with your Spotify account.
 2. Click **Create app** (or open your existing app):
    - **Redirect URI**:
