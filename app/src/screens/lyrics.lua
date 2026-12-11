@@ -12,10 +12,11 @@ local PLAIN_PER_PAGE = 14
 function M.draw(g, W, H, C)
   S.clear_buttons()
   local lw = C_CFG.ICON_LW
+  local fl = U.get_font('large')
   local fm = U.get_font('medium')
   local fs = U.get_font('small')
   local s_lh = U.line_h(fs, 20)
-  local m_lh = U.line_h(fm, 24)
+  local l_lh = U.line_h(fl, 30)
 
   -- Header
   I.draw_back_chevron(g, 40, 32, C)
@@ -59,46 +60,45 @@ function M.draw(g, W, H, C)
   elseif S.lyrics.synced and not S.lyrics.manual then
     local lines = S.lyrics.lines
     local cur = math.max(0, math.min(#lines, S.lyrics.cur_idx))
-    local box_y = 330
     local cur_txt = (cur >= 1 and lines[cur]) and lines[cur].text or '...'
-    local cur_wrapped = U.wrap_lines(cur_txt, fm, W - 76, 3)
-    local box_h = math.max(58, #cur_wrapped * (m_lh + 4) + 24)
-    box_y = 360 - math.floor(box_h / 2)
+    local cur_wrapped = U.wrap_lines(cur_txt, fl, W - 44, 3)
+    local cur_h = #cur_wrapped * (l_lh + 6) - 6
+    local active_top = 370 - math.floor(cur_h / 2)
+    local active_bot = active_top + cur_h
 
-    -- Context lines above (up to 4)
-    local y_up = box_y - 14
-    for d = 1, 4 do
+    -- Context lines above (smaller, lighter weight)
+    local y_up = active_top - 22
+    for d = 1, 5 do
       local idx = cur - d
       if idx < 1 or y_up - s_lh < 114 then break end
-      local wrapped = U.wrap_lines(lines[idx].text, fs, W - 64, 2)
+      local wrapped = U.wrap_lines(lines[idx].text, fs, W - 56, 2)
       for wi = #wrapped, 1, -1 do
-        y_up = y_up - (s_lh + 6)
+        y_up = y_up - (s_lh + 5)
         if y_up < 114 then break end
         local ln = wrapped[wi]
-        U.draw_text(g, math.floor((W - U.text_w(fs, ln)) / 2), y_up, ln, fs, C.fg, false)
+        U.draw_text_light(g, math.floor((W - U.text_w(fs, ln)) / 2), y_up, ln, fs, C.fg)
       end
-      y_up = y_up - 8
+      y_up = y_up - 10
     end
 
-    -- Highlighted current lyric box (black outline + bold text)
-    g:rect(22, box_y, W - 44, box_h, { line_width = lw, radius = 12, color = C.fg })
-    local cy = box_y + math.floor((box_h - (#cur_wrapped * (m_lh + 4) - 4)) / 2)
+    -- Active current line (bigger, bolder, no box)
+    local cy = active_top
     for _k, ln in ipairs(cur_wrapped) do
-      U.draw_text(g, math.floor((W - U.text_w(fm, ln)) / 2), cy, ln, fm, C.fg, true)
-      cy = cy + m_lh + 4
+      U.draw_text(g, math.floor((W - U.text_w(fl, ln)) / 2), cy, ln, fl, C.fg, true)
+      cy = cy + l_lh + 6
     end
 
-    -- Upcoming lines below
-    local y_dn = box_y + box_h + 18
+    -- Upcoming lines below (smaller, lighter weight)
+    local y_dn = active_bot + 24
     for idx = cur + 1, #lines do
       if y_dn + s_lh > 692 then break end
-      local wrapped = U.wrap_lines(lines[idx].text, fs, W - 64, 2)
+      local wrapped = U.wrap_lines(lines[idx].text, fs, W - 56, 2)
       for _k, ln in ipairs(wrapped) do
         if y_dn + s_lh > 692 then break end
-        U.draw_text(g, math.floor((W - U.text_w(fs, ln)) / 2), y_dn, ln, fs, C.fg, false)
-        y_dn = y_dn + s_lh + 6
+        U.draw_text_light(g, math.floor((W - U.text_w(fs, ln)) / 2), y_dn, ln, fs, C.fg)
+        y_dn = y_dn + s_lh + 5
       end
-      y_dn = y_dn + 8
+      y_dn = y_dn + 12
     end
   else
     -- Plain or Manual paged view

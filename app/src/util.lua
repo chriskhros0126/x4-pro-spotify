@@ -248,6 +248,10 @@ function M.draw_text(g, x, y, s, f, col, heavy)
   end
 end
 
+function M.draw_text_light(g, x, y, s, f, col)
+  g:text(x, y, s, { font = f, color = col, bold = false })
+end
+
 -- Word-wrap on ASCII spaces/tabs only (%s matches bytes inside some UTF-8 chars)
 function M.wrap_lines(s, f, maxw, max_lines)
   local out = {}

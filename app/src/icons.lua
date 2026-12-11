@@ -220,18 +220,18 @@ end
 
 function M.draw_lyrics_icon(g, cx, cy, C)
   local lw = C_CFG.ICON_LW
-  g:rect(cx - 5, cy - 12, 10, 14, { line_width = lw, radius = 5, color = C.fg })
+  g:circle(cx + 6, cy - 7, 6, { fill = true, color = C.fg })
+  g:polygon({ cx - 2, cy - 3, cx + 3, cy + 2, cx - 5, cy + 8, cx - 8, cy + 5 }, { fill = true, color = C.fg })
+  g:circle(cx - 6, cy + 6, 2, { fill = true, color = C.fg })
   g:polyline({
-    cx - 9, cy - 3,
-    cx - 9, cy + 2,
-    cx - 6, cy + 6,
-    cx, cy + 8,
-    cx + 6, cy + 6,
-    cx + 9, cy + 2,
-    cx + 9, cy - 3,
+    cx - 7, cy + 7,
+    cx - 10, cy + 10,
+    cx - 8, cy + 13,
+    cx - 5, cy + 11,
+    cx - 2, cy + 10,
+    cx - 1, cy + 13,
+    cx - 4, cy + 15,
   }, { line_width = lw, color = C.fg })
-  g:line(cx, cy + 8, cx, cy + 13, { line_width = lw, color = C.fg })
-  g:line(cx - 6, cy + 13, cx + 6, cy + 13, { line_width = lw, color = C.fg })
 end
 
 function M.draw_more_icon(g, cx, cy, C)

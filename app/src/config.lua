@@ -1,6 +1,6 @@
 -- App-wide constants and tuning parameters for Spotify Remote.
 local M = {
-  VERSION = '3.1.1',
+  VERSION = '3.1.2',
 
   WIFI_KEEP_MS = 300000,
   REQ_TIMEOUT_MS = 20000,
@@ -25,7 +25,7 @@ local M = {
   ACCOUNTS_URL = 'https://accounts.spotify.com/api/token',
   API_BASE = 'https://api.spotify.com',
   LRCLIB_BASE = 'https://lrclib.net',
-  LRCLIB_UA = 'XteinkSpotifyRemote/3.1.1 (https://github.com/chriskhros0126/x4-pro-spotify)',
+  LRCLIB_UA = 'XteinkSpotifyRemote/3.1.2 (https://github.com/chriskhros0126/x4-pro-spotify)',
   UPDATE_API_URL = 'https://api.github.com/repos/chriskhros0126/x4-pro-spotify/releases/latest',
   UPDATE_ASSET_NAME = 'spotifyremote.xtapp',
 
