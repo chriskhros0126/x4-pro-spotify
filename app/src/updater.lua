@@ -1,10 +1,12 @@
--- In-app Wi-Fi updater: checks GitHub Releases and downloads .xtapp to AppFiles/spotifyremote/.
+-- In-app Wi-Fi updater: checks GitHub Releases and downloads .xtapp in 64 KB Range chunks.
 local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
 local SP = require('spotify')
 
 local M = {}
+
+local CHUNK_SIZE = 65536
 
 local function header_val(hdrs, target_key)
   if type(hdrs) ~= 'table' then return nil end
@@ -15,6 +17,66 @@ local function header_val(hdrs, target_key)
     end
   end
   return nil
+end
+
+local function parse_content_range_total(hdrs)
+  local cr = header_val(hdrs, 'content-range')
+  if not cr then return nil end
+  local tot = cr:match('/(%d+)%s*$')
+  return tot and tonumber(tot) or nil
+end
+
+function M.xtap_total_size(blob)
+  if type(blob) ~= 'string' or #blob < 16 or blob:sub(1, 4) ~= 'XTAP' then
+    return nil
+  end
+  local b1, b2, b3, b4 = blob:byte(9, 12)
+  if not b1 then return nil end
+  return b1 + b2 * 256 + b3 * 65536 + b4 * 16777216
+end
+
+function M.verify_saved_file(fname, full_body)
+  if not (ctx.files and type(ctx.files.read) == 'function') then return false end
+  local n = #full_body
+  if n < 16 then return false end
+  local ok_h, head = pcall(function() return ctx.files:read(fname, 0, 4) end)
+  if not ok_h or head ~= 'XTAP' then return false end
+  local ok_t, tail = pcall(function() return ctx.files:read(fname, n - 8, 8) end)
+  return ok_t and tail == full_body:sub(n - 7, n)
+end
+
+local function write_verified_file(fname, full_body)
+  if not (ctx.files and type(ctx.files.write) == 'function') then
+    return false, 'Files API unavailable.'
+  end
+  pcall(function() ctx.files:remove(fname) end)
+  local ok_wr, wr_res = pcall(function() return ctx.files:write(fname, full_body) end)
+  if ok_wr and wr_res ~= false and M.verify_saved_file(fname, full_body) then
+    return true, nil
+  end
+  if type(ctx.files.append) == 'function' then
+    pcall(function() ctx.files:remove(fname) end)
+    local ok1, r1 = pcall(function() return ctx.files:write(fname, full_body:sub(1, CHUNK_SIZE)) end)
+    if ok1 and r1 ~= false then
+      local pos = CHUNK_SIZE + 1
+      local app_ok = true
+      while pos <= #full_body do
+        local fin = math.min(#full_body, pos + CHUNK_SIZE - 1)
+        local slice = full_body:sub(pos, fin)
+        local ok_a, ra = pcall(function() return ctx.files:append(fname, slice) end)
+        if not ok_a or ra == false then
+          app_ok = false
+          break
+        end
+        pos = fin + 1
+      end
+      if app_ok and M.verify_saved_file(fname, full_body) then
+        return true, nil
+      end
+    end
+  end
+  pcall(function() ctx.files:remove(fname) end)
+  return false, 'Write truncated on SD card.'
 end
 
 function M.parse_version(str)
@@ -148,56 +210,106 @@ function M.check_update()
   end)
 end
 
-local function fetch_binary(seq, url, redirects)
+local function fail_download(msg, chunks)
+  chunks = nil
+  S.update.downloading = false
+  S.settings_msg = msg
+  pcall(function()
+    if ctx.gc and ctx.gc.collect then ctx.gc:collect() end
+  end)
+  SP.finish_busy(nil, S.screen == 'settings')
+end
+
+local function finalize_download(chunks, total_size)
+  local full_body = table.concat(chunks)
+  chunks = nil
+  local hdr_total = M.xtap_total_size(full_body)
+  if not hdr_total or hdr_total ~= #full_body or (total_size > 0 and #full_body ~= total_size) then
+    fail_download('Download incomplete (' .. tostring(math.floor(#full_body / 1024)) .. ' KB). Use USB to update.', nil)
+    return
+  end
+
+  local fname = S.update.asset_name ~= '' and S.update.asset_name or C_CFG.UPDATE_ASSET_NAME
+  local ok_wr, wr_err = write_verified_file(fname, full_body)
+  full_body = nil
+  pcall(function()
+    if ctx.gc and ctx.gc.collect then ctx.gc:collect() end
+  end)
+  S.update.downloading = false
+  if not ok_wr then
+    S.settings_msg = wr_err or ('Could not save ' .. fname .. ' to AppFiles.')
+    SP.finish_busy(nil, S.screen == 'settings')
+    return
+  end
+  S.update.saved_path = U.files_dir() .. '/' .. fname
+  SP.finish_busy(nil, false)
+  M.try_open_downloaded()
+end
+
+local function fetch_chunk(seq, url, offset, total_size, chunks, redirects)
+  local end_b = (total_size > 0) and math.min(total_size - 1, offset + CHUNK_SIZE - 1) or (offset + CHUNK_SIZE - 1)
+  local pct = (total_size > 0) and math.min(99, math.floor((offset * 100) / total_size)) or 0
+  S.settings_msg = 'Downloading v' .. S.update.latest_ver .. ' (' .. tostring(pct) .. '%)...'
+  U.refresh_ui()
+
   SP.net_send(seq, {
     url = url,
     method = 'GET',
-    timeout_ms = 45000,
+    timeout_ms = 30000,
     headers = {
+      ['Range'] = 'bytes=' .. tostring(offset) .. '-' .. tostring(end_b),
       ['Accept'] = 'application/octet-stream',
       ['User-Agent'] = C_CFG.LRCLIB_UA,
     },
   }, function(resp)
     if not resp or not resp.ok then
-      S.update.downloading = false
       local e = resp and resp.err or 'no answer'
-      S.settings_msg = (e == 'no_network') and 'No Wi-Fi connection.' or ('Download failed: ' .. tostring(e))
-      SP.finish_busy(nil, S.screen == 'settings')
+      fail_download((e == 'no_network') and 'No Wi-Fi connection.' or ('Download failed: ' .. tostring(e)), chunks)
       return
     end
     local st = tonumber(resp.status) or 0
     if st == 301 or st == 302 or st == 303 or st == 307 or st == 308 then
       local loc = header_val(resp.headers, 'location')
       if loc and loc ~= '' and (redirects or 0) < 4 then
-        fetch_binary(seq, loc, (redirects or 0) + 1)
+        fetch_chunk(seq, loc, offset, total_size, chunks, (redirects or 0) + 1)
         return
       end
-      S.update.downloading = false
-      S.settings_msg = 'Download redirect failed.'
-      SP.finish_busy(nil, S.screen == 'settings')
-      return
-    end
-    if st ~= 200 or type(resp.body) ~= 'string' or #resp.body < 128 or resp.body:sub(1, 4) ~= 'XTAP' then
-      S.update.downloading = false
-      S.settings_msg = 'Invalid update file (HTTP ' .. tostring(st) .. ').'
-      SP.finish_busy(nil, S.screen == 'settings')
+      fail_download('Download redirect failed.', chunks)
       return
     end
 
-    local fname = S.update.asset_name ~= '' and S.update.asset_name or C_CFG.UPDATE_ASSET_NAME
-    local ok_wr, wr_res = false, nil
-    if ctx.files and type(ctx.files.write) == 'function' then
-      ok_wr, wr_res = pcall(function() return ctx.files:write(fname, resp.body) end)
-    end
-    S.update.downloading = false
-    if not ok_wr or wr_res == false then
-      S.settings_msg = 'Could not save ' .. fname .. ' to AppFiles.'
-      SP.finish_busy(nil, S.screen == 'settings')
+    local body = resp.body
+    if st == 206 and type(body) == 'string' and #body > 0 then
+      local cr_total = parse_content_range_total(resp.headers)
+      local next_total = (total_size > 0) and total_size or (cr_total or 0)
+      local final_url = (type(resp.url) == 'string' and resp.url ~= '') and resp.url or url
+      local expected_len = end_b - offset + 1
+      chunks[#chunks + 1] = body
+      local next_off = offset + #body
+      if (next_total > 0 and next_off >= next_total) or (next_total <= 0 and #body < expected_len) then
+        finalize_download(chunks, next_total)
+      else
+        fetch_chunk(seq, final_url, next_off, next_total, chunks, redirects)
+      end
       return
     end
-    S.update.saved_path = U.files_dir() .. '/' .. fname
-    SP.finish_busy(nil, false)
-    M.try_open_downloaded()
+
+    if st == 200 and type(body) == 'string' and offset == 0 then
+      local hdr_len = M.xtap_total_size(body)
+      if hdr_len and hdr_len == #body and (total_size <= 0 or #body == total_size) then
+        finalize_download({ body }, total_size)
+        return
+      end
+      local redir_url = (type(resp.url) == 'string' and resp.url ~= '' and resp.url ~= url) and resp.url or nil
+      if redir_url and (redirects or 0) < 4 then
+        fetch_chunk(seq, redir_url, 0, total_size, {}, (redirects or 0) + 1)
+        return
+      end
+      fail_download('Download capped at ' .. tostring(math.floor(#body / 1024)) .. ' KB (use USB to update).', chunks)
+      return
+    end
+
+    fail_download('Invalid update chunk (HTTP ' .. tostring(st) .. ').', chunks)
   end)
 end
 
@@ -205,7 +317,7 @@ function M.download_update()
   if not S.update.available or S.update.download_url == '' then return end
   if (S.busy and not S.busy_silent) or S.update.downloading or S.update.checking then return end
 
-  -- Free cached cover bitmaps before buffering the ~175 KB .xtapp in RAM
+  -- Free cached cover bitmaps before buffering update chunks in RAM
   U.release_cover()
   U.release_pl_thumbs(nil)
   pcall(function()
@@ -216,13 +328,12 @@ function M.download_update()
   local seq = S.req_seq
   S.update.downloading = true
   S.update.saved_path = ''
-  S.settings_msg = 'Downloading v' .. S.update.latest_ver .. '...'
   S.busy = true
   S.busy_silent = true
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
-  U.refresh_ui()
 
-  fetch_binary(seq, S.update.download_url, 0)
+  local total = tonumber(S.update.asset_size) or 0
+  fetch_chunk(seq, S.update.download_url, 0, total, {}, 0)
 end
 
 return M
