@@ -9,6 +9,10 @@ local CARDS = require('cards')
 
 local M = {}
 
+local VALID_SEARCH_TABS = { track = true, album = true, artist = true, playlist = true }
+local VALID_TOP_KINDS = { tracks = true, artists = true }
+local VALID_TOP_RANGES = { short_term = true, medium_term = true, long_term = true }
+
 local function play_body_for_uri(uri, ctx_uri)
   if ctx_uri and ctx_uri ~= '' and uri ~= '' then
     return U.json_encode({ context_uri = ctx_uri, offset = { uri = uri } })
@@ -180,7 +184,7 @@ function M.fetch_playlist_tracks(pl_id, offset, append, use_legacy_tracks)
   if not append then U.refresh_ui() end
 
   local sub = use_legacy_tracks and 'tracks' or 'items'
-  local path = '/v1/playlists/' .. pl_id .. '/' .. sub .. '?limit=24&offset=' .. tostring(offset or 0)
+  local path = '/v1/playlists/' .. U.urlenc(pl_id) .. '/' .. sub .. '?limit=24&offset=' .. tostring(offset or 0)
   SP.spotify_call(seq, 'GET', path, nil, false, function(resp, st)
     if (st == 404 or st == 405) and not use_legacy_tracks then
       S.busy = false
@@ -248,7 +252,7 @@ function M.fetch_album_tracks(album_id)
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
   U.refresh_ui()
 
-  local path = '/v1/albums/' .. album_id .. '/tracks?limit=30'
+  local path = '/v1/albums/' .. U.urlenc(album_id) .. '/tracks?limit=30'
   SP.spotify_call(seq, 'GET', path, nil, false, function(resp, st)
     S.list.loading = false
     if st ~= 200 then
@@ -452,7 +456,9 @@ function M.run_search()
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
   U.refresh_ui()
 
-  local path = '/v1/search?q=' .. U.urlenc(S.search.query) .. '&type=' .. S.search.tab .. '&limit=10'
+  local tab = VALID_SEARCH_TABS[S.search.tab] and S.search.tab or 'track'
+  S.search.tab = tab
+  local path = '/v1/search?q=' .. U.urlenc(S.search.query) .. '&type=' .. U.urlenc(tab) .. '&limit=10'
   SP.spotify_call(seq, 'GET', path, nil, false, function(resp, st)
     S.search.loading = false
     if st ~= 200 then
@@ -528,7 +534,7 @@ function M.run_search()
 end
 
 function M.set_search_tab(tab)
-  if S.search.tab == tab then return end
+  if not VALID_SEARCH_TABS[tab] or S.search.tab == tab then return end
   S.search.tab = tab
   S.search.items = {}
   S.search.page = 1
@@ -568,7 +574,11 @@ function M.fetch_top()
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
   U.refresh_ui()
 
-  local path = '/v1/me/top/' .. S.top.kind .. '?time_range=' .. S.top.range .. '&limit=20'
+  local kind = VALID_TOP_KINDS[S.top.kind] and S.top.kind or 'tracks'
+  local range = VALID_TOP_RANGES[S.top.range] and S.top.range or 'short_term'
+  S.top.kind = kind
+  S.top.range = range
+  local path = '/v1/me/top/' .. kind .. '?time_range=' .. range .. '&limit=20'
   SP.spotify_call(seq, 'GET', path, nil, false, function(resp, st)
     S.top.loading = false
     if st ~= 200 then
@@ -631,14 +641,14 @@ function M.close_top()
 end
 
 function M.set_top_kind(kind)
-  if S.top.kind == kind then return end
+  if not VALID_TOP_KINDS[kind] or S.top.kind == kind then return end
   S.top.kind = kind
   S.top.items = {}
   M.fetch_top()
 end
 
 function M.set_top_range(range)
-  if S.top.range == range then return end
+  if not VALID_TOP_RANGES[range] or S.top.range == range then return end
   S.top.range = range
   S.top.items = {}
   M.fetch_top()
@@ -675,7 +685,7 @@ function M.fetch_artist(use_plain_query)
 
   local path = nil
   if S.artist.tab == 'albums' and S.artist.id ~= '' then
-    path = '/v1/artists/' .. S.artist.id .. '/albums?include_groups=album,single&limit=10'
+    path = '/v1/artists/' .. U.urlenc(S.artist.id) .. '/albums?include_groups=album,single&limit=10'
   elseif use_plain_query then
     path = '/v1/search?q=' .. U.urlenc(S.artist.name or '') .. '&type=track&limit=10'
   else

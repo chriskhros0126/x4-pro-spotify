@@ -3,6 +3,7 @@ local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
 local ST = require('storage')
+local CACHE = require('cache')
 
 local M = {}
 
@@ -210,16 +211,17 @@ M.pick_cover_url = U.pick_cover_url
 M.pick_thumb_url = U.pick_thumb_url
 
 function M.cover_request_url(orig_url, size_px, inv_override)
-  if type(orig_url) ~= 'string' or orig_url == '' then return '' end
+  if not U.is_safe_https_url(orig_url) then return '' end
   local inv = inv_override
   if inv == nil then inv = U.should_invert_cover() end
   local sz = math.floor(tonumber(size_px) or U.cover_box_size())
   local is_bw = (S.prefs.cover_mode == 'bw')
   local con = is_bw and '25' or '15'
   local sharp = is_bw and '1.5' or '1.2'
+  local q = (sz <= 160) and '82' or '88'
   local base = 'https://images.weserv.nl/?url=' .. U.urlenc(orig_url)
     .. '&w=' .. tostring(sz) .. '&h=' .. tostring(sz)
-    .. '&fit=cover&output=jpg&q=90&gam=1.25&con=' .. con .. '&sharp=' .. sharp
+    .. '&fit=cover&output=jpg&q=' .. q .. '&gam=1.25&con=' .. con .. '&sharp=' .. sharp
   if inv then
     return base .. '&sat=0&filt=negate'
   end
@@ -227,7 +229,7 @@ function M.cover_request_url(orig_url, size_px, inv_override)
 end
 
 function M.fetch_cover(seq, url, prev_snap, fallback_direct, inv_target, weserv_retry)
-  if url == '' or S.prefs.show_cover == false then
+  if url == '' or S.prefs.show_cover == false or not U.is_safe_https_url(url) then
     local had_cover = (S.cover_img ~= nil)
     U.release_cover()
     M.finish_busy(nil, (not S.busy_silent) or had_cover or prev_snap ~= M.track_snapshot())
@@ -242,12 +244,31 @@ function M.fetch_cover(seq, url, prev_snap, fallback_direct, inv_target, weserv_
     M.finish_busy(nil, (not S.busy_silent) or prev_snap ~= M.track_snapshot())
     return
   end
-  -- Release any previous cover bitmap before TLS + decode to free ESP32-S3 heap
+  -- Release any previous cover bitmap before decode or TLS to free ESP32-S3 heap
   if S.cover_img ~= nil then
     U.release_cover()
   end
+  local sz = U.cover_box_size()
+  local ckey = CACHE.make_key(url, sz, want_inv, S.prefs.cover_mode)
+  if not fallback_direct then
+    local cached = CACHE.get(ckey, false)
+    if cached then
+      local cimg = U.decode_image(cached, 512)
+      if cimg then
+        S.cover_img = cimg
+        S.cover_base_url = url
+        S.cover_inv = want_inv
+        S.cover_fail_key = ''
+        S.cover_fail_ms = nil
+        M.finish_busy(nil, (not S.busy_silent) or prev_snap ~= M.track_snapshot())
+        return
+      else
+        CACHE.evict(ckey)
+      end
+    end
+  end
   S.cover_base_url = url
-  local req_url = fallback_direct and url or M.cover_request_url(url, U.cover_box_size(), want_inv)
+  local req_url = fallback_direct and url or M.cover_request_url(url, sz, want_inv)
   M.net_send(seq, {
     url = req_url,
     method = 'GET',
@@ -268,6 +289,9 @@ function M.fetch_cover(seq, url, prev_snap, fallback_direct, inv_target, weserv_
         S.cover_fail_key = ''
         S.cover_fail_ms = nil
         decoded = true
+        if not fallback_direct then
+          CACHE.put(ckey, resp.body, false)
+        end
       end
     end
     if not decoded and req_url ~= url and not fallback_direct then
@@ -291,6 +315,44 @@ function M.fetch_cover(seq, url, prev_snap, fallback_direct, inv_target, weserv_
     end
     M.finish_busy(nil, (not S.busy_silent) or decoded or prev_snap ~= M.track_snapshot())
   end)
+end
+
+function M.seek_ms(pos_ms, on_done)
+  if (S.busy and not S.busy_silent) or not ST.has_creds() then return false end
+  local dur = tonumber(S.track.duration_ms) or 0
+  if dur <= 0 then return false end
+  local target = math.max(0, math.min(dur, math.floor(tonumber(pos_ms) or 0)))
+  S.req_seq = S.req_seq + 1
+  local seq = S.req_seq
+  S.busy = true
+  S.busy_silent = true
+  S.busy_label = ''
+  S.err_msg = ''
+  U.keep_wifi(C_CFG.WIFI_KEEP_MS)
+
+  M.spotify_call(seq, 'PUT', '/v1/me/player/seek?position_ms=' .. tostring(target), nil, false, function(resp, st)
+    if st >= 200 and st < 300 then
+      S.track.progress_ms = target
+      S.track_sync_ms = U.now_ms()
+      ST.save_track()
+      if type(on_done) == 'function' then
+        M.finish_busy(nil, false)
+        on_done(true, nil)
+      else
+        U.refresh_ui()
+        M.schedule_follow_up(seq, 600, nil, true)
+      end
+    else
+      local msg = M.parse_spotify_error(resp)
+      if type(on_done) == 'function' then
+        M.finish_busy(msg, false)
+        on_done(false, msg)
+      else
+        M.finish_busy(msg, true)
+      end
+    end
+  end)
+  return true
 end
 
 function M.fetch_state(label, seq_override, silent)
@@ -417,7 +479,22 @@ function M.fetch_state(label, seq_override, silent)
     S.err_msg = ''
     ST.save_track()
 
-    if S.track.uri ~= '' and S.track.uri ~= prev_uri and S.hooks.on_track_changed then
+    local track_changed = (S.track.uri ~= '' and S.track.uri ~= prev_uri)
+    if S.screen ~= 'player' then
+      -- Skip off-screen cover TLS download so foreground actions (e.g. lyrics fetch) start immediately
+      if S.cover_base_url ~= img_url then
+        U.release_cover()
+      end
+      M.finish_busy(nil, (not silent) or prev_snap ~= M.track_snapshot())
+      if track_changed and S.hooks.on_track_changed then
+        S.hooks.on_track_changed()
+      elseif S.hooks.on_lyrics_sync then
+        S.hooks.on_lyrics_sync()
+      end
+      return
+    end
+
+    if track_changed and S.hooks.on_track_changed then
       S.hooks.on_track_changed()
     elseif S.hooks.on_lyrics_sync then
       S.hooks.on_lyrics_sync()
@@ -437,7 +514,7 @@ function M.schedule_poll()
     return ctx:after(ps * 1000, function()
       pcall(function()
         S.poll_timer = nil
-        if not S.leaving and S.screen == 'player' and not S.busy and not S.vol_timer and ST.has_creds() then
+        if not S.leaving and (S.screen == 'player' or S.screen == 'lyrics') and not S.busy and not S.vol_timer and ST.has_creds() then
           M.fetch_state(nil, nil, true)
         else
           M.schedule_poll()

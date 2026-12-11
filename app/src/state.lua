@@ -39,6 +39,8 @@ local M = {
   cover_fail_key = '',
   cover_fail_ms = nil,
   thumbs_inv = nil,
+  dark_cache_val = nil,
+  dark_cache_ms = nil,
   theme_sync_timer = nil,
 
   screen = 'player', -- 'player' | 'playlists' | 'devices' | 'settings' | 'hub' | 'tracklist' | 'search' | 'top' | 'artist' | 'lyrics'
@@ -81,6 +83,7 @@ local M = {
     loading = false,
     err = '',
   },
+  lyrics_cache = {},
   top = {
     kind = 'tracks',
     range = 'short_term',
@@ -89,6 +92,7 @@ local M = {
     loading = false,
     err = '',
   },
+  lyrics_cache = {},
   artist = {
     id = '',
     name = '',
@@ -113,6 +117,7 @@ local M = {
     loading = false,
     err = '',
   },
+  lyrics_cache = {},
 
   playlists = {},
   pl_total = 0,

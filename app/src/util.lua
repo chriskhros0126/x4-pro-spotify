@@ -142,6 +142,10 @@ function M.check_dark_obj(obj)
 end
 
 function M.sys_dark_mode()
+  local now = M.now_ms()
+  if now and S.dark_cache_ms and S.dark_cache_val ~= nil and now >= S.dark_cache_ms and (now - S.dark_cache_ms) < 300 then
+    return S.dark_cache_val
+  end
   local sys_dark = false
   pcall(function()
     if ctx.device and type(ctx.device.display) == 'function' then
@@ -170,6 +174,8 @@ function M.sys_dark_mode()
       end
     end
   end)
+  S.dark_cache_val = sys_dark
+  S.dark_cache_ms = now or 0
   return sys_dark
 end
 
@@ -227,6 +233,34 @@ function M.fit_single_line(f, s, maxw)
   local txt = tostring(s or '')
   if txt == '' or M.text_w(f, txt) <= maxw then return txt end
   local ellipsis = '...'
+  if #txt > 8 then
+    local ends = {}
+    local i, n = 1, #txt
+    while i <= n do
+      local b = txt:byte(i)
+      local len = 1
+      if b >= 0xF0 then len = 4
+      elseif b >= 0xE0 then len = 3
+      elseif b >= 0xC2 then len = 2
+      end
+      local e = math.min(n, i + len - 1)
+      ends[#ends + 1] = e
+      i = e + 1
+    end
+    if #ends > 1 then
+      local lo, hi, best = 1, #ends - 1, 1
+      while lo <= hi do
+        local mid = math.floor((lo + hi) / 2)
+        if M.text_w(f, txt:sub(1, ends[mid]) .. ellipsis) <= maxw then
+          best = mid
+          lo = mid + 1
+        else
+          hi = mid - 1
+        end
+      end
+      return txt:sub(1, ends[best]) .. ellipsis
+    end
+  end
   while #txt > 1 and M.text_w(f, txt .. ellipsis) > maxw do
     local shorter = M.drop_last_utf8(txt)
     if shorter == txt or shorter == '' then break end
@@ -671,6 +705,30 @@ function M.release_thumbs(keep_urls)
       if ctx.gc and ctx.gc.collect then ctx.gc:collect() end
     end)
   end
+end
+
+function M.is_safe_https_url(url)
+  if type(url) ~= 'string' or #url < 9 or #url > 2048 then return false end
+  if url:sub(1, 8):lower() ~= 'https://' then return false end
+  if url:find('[%z\1-\31\127]') or url:find('%s') then return false end
+  return true
+end
+
+function M.sanitize_cred_val(v)
+  local s = M.trim_val(v)
+  if s == '' or s:find('[%z\1-\32\127]') then return '' end
+  return s
+end
+
+function M.hash_hex(s)
+  local txt = tostring(s or '')
+  local h1, h2 = 2166136261, 3339675911
+  for i = 1, #txt do
+    local b = txt:byte(i)
+    h1 = (h1 * 16777619 + b + i) % 4294967296
+    h2 = (h2 * 65599 + b * 31 + #txt) % 4294967296
+  end
+  return string.format('%08x%08x', h1, h2)
 end
 
 function M.parse_kv(raw)

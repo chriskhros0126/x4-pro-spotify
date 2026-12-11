@@ -4,6 +4,7 @@ local S = require('state')
 local U = require('util')
 local I = require('icons')
 local SP = require('spotify')
+local CACHE = require('cache')
 
 local M = {}
 
@@ -237,6 +238,11 @@ local function pump_thumb_queue(screen_name, tseq, any_loaded)
     end
     return
   end
+  local req_url = SP.cover_request_url(turl, 124)
+  if req_url == '' then
+    pump_thumb_queue(screen_name, tseq, any_loaded)
+    return
+  end
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.busy = true
@@ -244,7 +250,7 @@ local function pump_thumb_queue(screen_name, tseq, any_loaded)
   S.busy_label = ''
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
   SP.net_send(seq, {
-    url = SP.cover_request_url(turl, 124),
+    url = req_url,
     method = 'GET',
     headers = { ['Accept'] = 'image/jpeg', ['User-Agent'] = 'Mozilla/5.0 (Xteink Spotify Remote)' },
   }, function(resp)
@@ -258,6 +264,7 @@ local function pump_thumb_queue(screen_name, tseq, any_loaded)
           pcall(function() old:release() end)
         end
         S.thumbs[turl] = img
+        CACHE.put(CACHE.make_key(turl, 124, S.thumbs_inv == true, S.prefs.cover_mode), resp.body, true)
         any_loaded = true
       end
     end
@@ -283,24 +290,42 @@ function M.load_thumbs(screen_name, items, page, per_page)
   local start_idx = ((page or 1) - 1) * per_page + 1
   local keep = {}
   local queued = {}
+  local any_cached = false
   for slot = 0, per_page - 1 do
     local it = items and items[start_idx + slot] or nil
     if not it then break end
     local turl = it.thumb_url or ''
-    if turl ~= '' then
+    if turl ~= '' and U.is_safe_https_url(turl) then
       keep[turl] = true
       if not S.thumbs[turl] and not queued[turl] then
-        queued[turl] = true
-        S.thumb_queue[#S.thumb_queue + 1] = turl
+        local ckey = CACHE.make_key(turl, 124, cur_inv, S.prefs.cover_mode)
+        local cached = CACHE.get(ckey, true)
+        if cached then
+          U.extend_budget()
+          local img = U.decode_image(cached, 256)
+          if img then
+            S.thumbs[turl] = img
+            any_cached = true
+          else
+            CACHE.evict(ckey)
+            queued[turl] = true
+            S.thumb_queue[#S.thumb_queue + 1] = turl
+          end
+        else
+          queued[turl] = true
+          S.thumb_queue[#S.thumb_queue + 1] = turl
+        end
       end
     end
   end
   U.release_thumbs(keep)
   if #S.thumb_queue > 0 then
-    pump_thumb_queue(screen_name, tseq, false)
+    pump_thumb_queue(screen_name, tseq, any_cached)
   elseif S.busy and S.busy_silent then
     U.cancel_active_job()
-    SP.finish_busy(nil, false)
+    SP.finish_busy(nil, any_cached)
+  elseif any_cached then
+    U.refresh_ui()
   end
 end
 

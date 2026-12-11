@@ -119,16 +119,20 @@ def wait_for_callback(expected_state, stop_event=None, server_holder=None):
                 return
             qs = urllib.parse.parse_qs(parsed.query)
             state = (qs.get('state') or [''])[0]
-            if state != expected_state:
+            status_code = 200
+            if not secrets.compare_digest(state, expected_state):
+                status_code = 400
                 result['error'] = 'State mismatch in OAuth callback.'
                 msg = 'Authorization failed: state mismatch. You may close this tab.'
             elif 'error' in qs:
+                status_code = 400
                 result['error'] = qs['error'][0]
                 msg = f'Spotify denied authorization: {html.escape(result["error"])}. You may close this tab.'
             elif 'code' in qs:
                 result['code'] = qs['code'][0]
                 msg = 'Spotify authorization successful! You can close this tab and return to the app.'
             else:
+                status_code = 400
                 result['error'] = 'Missing authorization code.'
                 msg = 'Authorization failed: missing code. You may close this tab.'
 
@@ -136,9 +140,12 @@ def wait_for_callback(expected_state, stop_event=None, server_holder=None):
                 '<!doctype html><html><body style="font-family:sans-serif;padding:2rem;">'
                 f'<h2>{msg}</h2></body></html>'
             ).encode('utf-8')
-            self.send_response(200)
+            self.send_response(status_code)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(page)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Referrer-Policy', 'no-referrer')
             self.end_headers()
             self.wfile.write(page)
 
@@ -165,13 +172,18 @@ def wait_for_callback(expected_state, stop_event=None, server_holder=None):
 
 
 def write_credentials(path, client_id, client_secret, refresh_token):
+    cid = str(client_id).replace('\r', '').replace('\n', '').strip()
+    csec = str(client_secret).replace('\r', '').replace('\n', '').strip()
+    rtok = str(refresh_token).replace('\r', '').replace('\n', '').strip()
     content = (
-        f'client_id = {client_id}\n'
-        f'client_secret = {client_secret}\n'
-        f'refresh_token = {refresh_token}\n'
+        f'client_id = {cid}\n'
+        f'client_secret = {csec}\n'
+        f'refresh_token = {rtok}\n'
     )
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
+    if os.name != 'nt':
+        os.chmod(path, 0o600)
 
 
 def run_cli():

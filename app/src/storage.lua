@@ -41,11 +41,11 @@ function M.has_creds()
 end
 
 function M.apply_creds_table(kv, source_name)
-  local cid = kv.client_id or ''
-  local csec = kv.client_secret or ''
-  local rtok = kv.refresh_token or ''
+  local cid = U.sanitize_cred_val(kv.client_id or '')
+  local csec = U.sanitize_cred_val(kv.client_secret or '')
+  local rtok = U.sanitize_cred_val(kv.refresh_token or '')
   if cid == '' or csec == '' or rtok == '' then
-    return false, source_name .. ' is missing client_id, client_secret, or refresh_token.'
+    return false, source_name .. ' has invalid or missing client_id, client_secret, or refresh_token.'
   end
   S.creds = {
     client_id = cid,

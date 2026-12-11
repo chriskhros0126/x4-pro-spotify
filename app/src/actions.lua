@@ -5,6 +5,7 @@ local U = require('util')
 local ST = require('storage')
 local SP = require('spotify')
 local CARDS = require('cards')
+local CACHE = require('cache')
 
 local M = {}
 
@@ -136,6 +137,8 @@ end
 
 function M.play_playlist(pl)
   if S.busy and not S.busy_silent then return end
+  local payload = U.json_encode({ context_uri = pl.uri })
+  if not payload then return end
   CARDS.cancel_thumbs(true)
   S.screen = 'player'
   S.req_seq = S.req_seq + 1
@@ -148,7 +151,6 @@ function M.play_playlist(pl)
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
   U.refresh_ui()
 
-  local payload = U.json_encode({ context_uri = pl.uri }) or ('{"context_uri":"' .. pl.uri .. '"}')
   SP.spotify_call(seq, 'PUT', '/v1/me/player/play', payload, false, function(resp, st)
     if st >= 200 and st < 300 then
       S.track.is_playing = true
@@ -270,6 +272,12 @@ function M.transfer_device(dev)
     U.refresh_ui()
     return
   end
+  local payload = U.json_encode({ device_ids = { dev.id }, play = (S.track.is_playing == true) })
+  if not payload then
+    S.dev_err = 'Could not encode device selection.'
+    U.refresh_ui()
+    return
+  end
   S.screen = 'player'
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
@@ -286,8 +294,6 @@ function M.transfer_device(dev)
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
   U.refresh_ui()
 
-  local payload = U.json_encode({ device_ids = { dev.id }, play = (S.track.is_playing == true) })
-    or ('{"device_ids":["' .. dev.id .. '"],"play":' .. tostring(S.track.is_playing == true) .. '}')
   SP.spotify_call(seq, 'PUT', '/v1/me/player', payload, false, function(resp, st)
     if st >= 200 and st < 300 then
       ST.save_track()
@@ -416,30 +422,7 @@ function M.do_repeat()
 end
 
 function M.do_seek(pos_ms)
-  if S.busy and not S.busy_silent then return end
-  if not ST.has_creds() then return end
-  local dur = tonumber(S.track.duration_ms) or 0
-  if dur <= 0 then return end
-  local target = math.max(0, math.min(dur, math.floor(tonumber(pos_ms) or 0)))
-  S.req_seq = S.req_seq + 1
-  local seq = S.req_seq
-  S.busy = true
-  S.busy_silent = true
-  S.busy_label = ''
-  S.err_msg = ''
-  U.keep_wifi(C_CFG.WIFI_KEEP_MS)
-
-  SP.spotify_call(seq, 'PUT', '/v1/me/player/seek?position_ms=' .. tostring(target), nil, false, function(resp, st)
-    if st >= 200 and st < 300 then
-      S.track.progress_ms = target
-      S.track_sync_ms = U.now_ms()
-      ST.save_track()
-      U.refresh_ui()
-      SP.schedule_follow_up(seq, 600, nil, true)
-    else
-      SP.finish_busy(SP.parse_spotify_error(resp), true)
-    end
-  end)
+  SP.seek_ms(pos_ms)
 end
 
 function M.send_volume(target, my_vseq)
@@ -540,6 +523,7 @@ function M.set_show_cover(on)
   if not S.prefs.show_cover then
     U.release_cover()
     CARDS.cancel_thumbs(true)
+    CACHE.clear_all()
   end
   U.refresh_ui()
 end
@@ -639,6 +623,7 @@ function M.cleanup_resources()
   U.cancel_active_job()
   U.release_cover()
   U.release_thumbs(nil)
+  CACHE.clear_mem()
   U.keep_wifi(1)
 end
 

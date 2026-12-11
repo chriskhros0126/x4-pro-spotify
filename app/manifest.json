@@ -1,7 +1,7 @@
 {
   "app_id": "spotifyremote",
   "display_name": "Spotify Remote",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "author": "personal",
   "description": "Spotify Remote for Xteink X4 Pro: clean System font, microphone synced lyrics, top-right Search & Browse hub (playing now, playlists, top favourites), Top 10 artist songs, queue, recent history, and Wi-Fi updater.",
   "entry": "index.lua",
