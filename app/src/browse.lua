@@ -470,7 +470,7 @@ function M.run_search()
     S.search.loading = false
     if st ~= 200 then
       S.search.err = SP.parse_spotify_error(resp)
-      SP.finish_busy(nil, S.screen == 'search')
+      SP.finish_busy(nil, S.screen == 'hub' or S.screen == 'search')
       return
     end
     local d = U.json_decode(resp.body)
@@ -527,7 +527,7 @@ function M.run_search()
       end
     end
     S.search.items = out
-    SP.finish_busy(nil, S.screen == 'search')
+    SP.finish_busy(nil, S.screen == 'hub' or S.screen == 'search')
   end)
 end
 
@@ -610,7 +610,12 @@ function M.fetch_top()
   end)
 end
 
-function M.open_top()
+function M.open_top(initial_kind)
+  local changed = (initial_kind ~= nil and S.top.kind ~= initial_kind)
+  if changed then
+    S.top.kind = initial_kind
+    S.top.items = {}
+  end
   S.screen = 'top'
   if #S.top.items == 0 then
     M.fetch_top()
@@ -651,8 +656,8 @@ function M.step_top_page(delta)
   U.refresh_ui()
 end
 
--- Artist View (Albums via /artists/{id}/albums + Tracks via /search artist filter)
-function M.fetch_artist()
+-- Artist View (Top 10 Songs via /search artist filter + Albums via /artists/{id}/albums)
+function M.fetch_artist(use_plain_query)
   if S.busy and not S.busy_silent then return end
   if not ST.has_creds() then return end
   S.req_seq = S.req_seq + 1
@@ -668,13 +673,15 @@ function M.fetch_artist()
   local path = nil
   if S.artist.tab == 'albums' and S.artist.id ~= '' then
     path = '/v1/artists/' .. S.artist.id .. '/albums?include_groups=album,single&limit=10'
+  elseif use_plain_query then
+    path = '/v1/search?q=' .. U.urlenc(S.artist.name or '') .. '&type=track&limit=10'
   else
     path = '/v1/search?q=' .. U.urlenc('artist:"' .. (S.artist.name or '') .. '"') .. '&type=track&limit=10'
   end
 
   SP.spotify_call(seq, 'GET', path, nil, false, function(resp, st)
-    S.artist.loading = false
     if st ~= 200 then
+      S.artist.loading = false
       S.artist.err = SP.parse_spotify_error(resp)
       SP.finish_busy(nil, S.screen == 'artist')
       return
@@ -706,6 +713,12 @@ function M.fetch_artist()
         end
       end
     end
+    if S.artist.tab == 'tracks' and #out == 0 and not use_plain_query and (S.artist.name or '') ~= '' then
+      S.busy = false
+      M.fetch_artist(true)
+      return
+    end
+    S.artist.loading = false
     S.artist.items = out
     SP.finish_busy(nil, S.screen == 'artist')
   end)
@@ -719,7 +732,7 @@ function M.open_artist(artist_id, artist_name, return_screen)
   S.artist = {
     id = artist_id or '',
     name = (artist_name and artist_name ~= '') and artist_name or 'Artist',
-    tab = (artist_id and artist_id ~= '') and 'albums' or 'tracks',
+    tab = 'tracks',
     items = {},
     page = 1,
     loading = true,
@@ -727,7 +740,7 @@ function M.open_artist(artist_id, artist_name, return_screen)
     return_screen = return_screen or 'player',
   }
   S.screen = 'artist'
-  M.fetch_artist()
+  M.fetch_artist(false)
 end
 
 function M.close_artist()

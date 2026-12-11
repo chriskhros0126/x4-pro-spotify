@@ -169,17 +169,19 @@ function M.close_playlists()
   U.release_pl_thumbs(nil)
   local was_pick = (S.pl_mode == 'pick_add')
   S.pl_mode = 'browse'
-  S.screen = was_pick and 'hub' or 'player'
+  S.screen = was_pick and 'hub' or (S.pl_return_screen or 'player')
+  S.pl_return_screen = 'player'
   U.refresh_ui()
 end
 
-function M.open_playlists()
+function M.open_playlists(return_screen)
   if not ST.has_creds() then
     S.err_msg = 'Put spotify.txt in ' .. U.files_dir() .. ' first.'
     U.refresh_ui()
     return
   end
   S.pl_mode = 'browse'
+  S.pl_return_screen = return_screen or 'player'
   S.screen = 'playlists'
   if #S.playlists == 0 then
     S.pl_page = 1

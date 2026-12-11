@@ -236,6 +236,10 @@ function M.fit_single_line(f, s, maxw)
 end
 
 function M.draw_text(g, x, y, s, f, col, heavy)
+  if S.prefs.font == 'sys' then
+    g:text(x, y, s, { font = f, color = col, bold = (heavy == true) })
+    return
+  end
   local opts = { font = f, color = col, bold = true }
   g:text(x, y, s, opts)
   g:text(x + 1, y, s, opts)

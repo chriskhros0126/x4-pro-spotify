@@ -14,17 +14,14 @@ An e-ink friendly **Spotify Remote** app for the **Xteink X4 Pro**. Control your
 
 ## Features
 
-- **Now Playing & Album Art**: Shows the current track title, artist, album cover (automatically adapting to Light and Dark mode), and a **seekable progress bar** — tap anywhere along the bar to jump to that timestamp, tap the title to open its album, or tap the artist to browse their releases and songs.
-- **Synced Lyrics (`lrclib.net`)**: Tap the Lyrics icon next to the title to view live timestamped lyrics that advance automatically, with manual page scrolling and plain-text fallback.
+- **Now Playing & Album Art**: Shows the current track title, artist, album cover (automatically adapting to Light and Dark mode), and a **seekable progress bar** — tap anywhere along the bar to jump to that timestamp, tap the title to open its album, or tap the artist to see their Top 10 songs and albums.
+- **Synced Lyrics (`lrclib.net`)**: Tap the Microphone icon next to the title to view live timestamped lyrics that advance automatically, with manual page scrolling and plain-text fallback.
 - **Playback Controls & Volume**: Shuffle, Previous, Play / Pause, Next, Repeat, Mute, `-` / `+` buttons (`10%` steps), and a tappable 10-step volume bar.
-- **Explore Menu (`•••`)**:
-  - **Up Next (Queue)**: View what is queued next on Spotify and add songs from any list with **`+Q`**.
-  - **Search Spotify**: Search Tracks, Albums, Artists, or Playlists directly on your reader.
-  - **Add Track to Playlist**: Save the currently playing song to any of your playlists.
-  - **Recently Played**: Browse and replay your last 25 played tracks.
-  - **Top Charts**: Browse and play your Top Tracks and Top Artists (`4 Weeks`, `6 Months`, `All Time`).
-  - **Album & Artist Views**: Jump straight to the active track's album tracklist or artist page.
-- **Saved Playlists**: Tap a playlist cover to start playing it immediately, or tap its title/details to browse individual songs inside it.
+- **Search & Browse Hub (top-right Search icon)**:
+  - **Search Spotify**: Search Songs, Artists (opens Top 10 Songs & Albums), Albums, or Playlists, and tap any song to play it right away or **`+Q`** to queue it.
+  - **Playing Now**: See what's playing, view **Up Next** queue, save the active track to a playlist (`+ Playlist`), or jump to its **Album** / **Artist**.
+  - **Playlist**: Quick access to your saved playlists (tap a playlist cover to start playing or tap its title to browse songs inside).
+  - **Top Favourite**: Browse **Top Tracks**, **Top Artists** (`4 Weeks`, `6 Months`, `All Time`), and **Recently Played**.
 - **Device Selector**: Tap the top-center device pill to view your available Spotify Connect devices and transfer playback.
 - **Physical Side Keys**: Skip Previous / Next on the player screen, or turn pages in Playlists, Devices, Tracklists, Search, Top Charts, Artist pages, and Lyrics.
 - **Settings (`⚙`)**: Switch between **Custom TTF** (supports Japanese/CJK text) and **System** font, adjust auto-refresh (`Off`, `5s`–`30s`), show/hide covers, change cover quality (`4-Gray HQ` / `1-Bit Fast`), clear ghosting, reload login, or **Check for Update** over Wi-Fi to download new `.xtapp` releases from GitHub directly to your reader (`AppFiles/spotifyremote/`).

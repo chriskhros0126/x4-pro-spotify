@@ -1,9 +1,9 @@
 {
   "app_id": "spotifyremote",
   "display_name": "Spotify Remote",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "author": "personal",
-  "description": "Spotify Remote for Xteink X4 Pro: Now Playing with seek & synced lyrics (LRCLIB), playback queue, global search, album & artist browsing, playlists + add track, recently played, top charts, device selector, and settings.",
+  "description": "Spotify Remote for Xteink X4 Pro: clean System font, microphone synced lyrics, top-right Search & Browse hub (playing now, playlists, top favourites), Top 10 artist songs, queue, recent history, and Wi-Fi updater.",
   "entry": "index.lua",
   "api": "2.33",
   "permissions": ["net"],

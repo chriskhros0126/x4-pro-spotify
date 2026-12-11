@@ -86,7 +86,7 @@ local function step_active_list(d)
     A.step_device_page(d)
   elseif S.screen == 'tracklist' then
     BR.step_list_page(d)
-  elseif S.screen == 'search' then
+  elseif S.screen == 'search' or (S.screen == 'hub' and S.search.query ~= '') then
     BR.step_search_page(d)
   elseif S.screen == 'top' then
     BR.step_top_page(d)
@@ -102,7 +102,8 @@ function on_input(_c, ev)
   local ok, e = pcall(function()
     if type(ev) ~= 'table' then return end
     if ev.type == 'pointer' and ev.phase == 'up' then
-      if S.screen ~= 'player' and S.screen ~= 'settings' and S.screen ~= 'hub'
+      if S.screen ~= 'player' and S.screen ~= 'settings'
+        and (S.screen ~= 'hub' or S.search.query ~= '')
         and (ev.gesture == 'swipe_left' or ev.gesture == 'swipe_right') then
         local d = (ev.gesture == 'swipe_left') and 1 or -1
         step_active_list(d)
@@ -126,7 +127,14 @@ function on_input(_c, ev)
           elseif S.screen == 'settings' then
             A.close_settings()
           elseif S.screen == 'hub' then
-            A.close_hub()
+            if S.search.query ~= '' then
+              S.search.query = ''
+              S.search.items = {}
+              S.search.err = ''
+              U.refresh_ui()
+            else
+              A.close_hub()
+            end
           elseif S.screen == 'tracklist' then
             BR.close_tracklist()
           elseif S.screen == 'search' then

@@ -27,8 +27,8 @@ function M.draw(g, W, H, C)
   I.draw_refresh_icon(g, W - 92, top_cy, C)
   S.add_button(W - 118, 12, 52, 56, A.do_refresh)
 
-  I.draw_playlist_icon(g, W - 40, top_cy, C)
-  S.add_button(W - 66, 12, 54, 56, A.open_playlists)
+  I.draw_search_icon(g, W - 40, top_cy, C, 9)
+  S.add_button(W - 66, 12, 54, 56, A.open_hub)
 
   -- Center: strictly screen-centered Device Selector pill (or toast/status/error note)
   local center_max = W - 252
@@ -68,7 +68,7 @@ function M.draw(g, W, H, C)
   S.add_button(art_x, art_y, art_size, art_size, A.do_refresh)
 
   local tx = 36
-  local max_tw = W - 168
+  local max_tw = W - 116
   local title_txt = U.fit_single_line(fl, S.track.title ~= '' and S.track.title or 'Tap Refresh', max_tw)
   U.draw_text(g, tx, 472, title_txt, fl, C.fg, true)
   if (S.track.album_id or '') ~= '' then
@@ -86,11 +86,8 @@ function M.draw(g, W, H, C)
     end)
   end
 
-  I.draw_lyrics_icon(g, W - 96, 498, C)
-  S.add_button(W - 122, 468, 52, 64, LY.open_lyrics)
-
-  I.draw_more_icon(g, W - 44, 498, C)
-  S.add_button(W - 70, 468, 54, 64, A.open_hub)
+  I.draw_lyrics_icon(g, W - 46, 498, C)
+  S.add_button(W - 74, 468, 58, 64, LY.open_lyrics)
 
   -- Tappable seek progress bar + timestamps
   local bar_x = 36

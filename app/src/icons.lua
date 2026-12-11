@@ -136,10 +136,12 @@ function M.draw_speaker_icon(g, cx, cy, muted, C)
   end
 end
 
-function M.draw_search_icon(g, cx, cy, C)
+function M.draw_search_icon(g, cx, cy, C, r)
   local lw = C_CFG.ICON_LW
-  g:circle(cx - 2, cy - 2, 7, { line_width = lw, color = C.fg })
-  g:line(cx + 3, cy + 3, cx + 9, cy + 9, { line_width = lw, color = C.fg })
+  local rad = r or 7
+  local k = math.floor(rad * 0.55)
+  g:circle(cx - 2, cy - 2, rad, { line_width = lw, color = C.fg })
+  g:line(cx + k, cy + k, cx + rad + 3, cy + rad + 3, { line_width = lw, color = C.fg })
 end
 
 function M.draw_pl_placeholder(g, x, y, size, C)
@@ -218,11 +220,18 @@ end
 
 function M.draw_lyrics_icon(g, cx, cy, C)
   local lw = C_CFG.ICON_LW
-  g:line(cx - 11, cy - 8, cx + 11, cy - 8, { line_width = lw, color = C.fg })
-  g:line(cx - 11, cy - 1, cx + 6, cy - 1, { line_width = lw, color = C.fg })
-  g:line(cx - 11, cy + 6, cx + 2, cy + 6, { line_width = lw, color = C.fg })
-  g:circle(cx + 8, cy + 8, 3, { fill = true, color = C.fg })
-  g:line(cx + 11, cy + 8, cx + 11, cy - 1, { line_width = lw, color = C.fg })
+  g:rect(cx - 5, cy - 12, 10, 14, { line_width = lw, radius = 5, color = C.fg })
+  g:polyline({
+    cx - 9, cy - 3,
+    cx - 9, cy + 2,
+    cx - 6, cy + 6,
+    cx, cy + 8,
+    cx + 6, cy + 6,
+    cx + 9, cy + 2,
+    cx + 9, cy - 3,
+  }, { line_width = lw, color = C.fg })
+  g:line(cx, cy + 8, cx, cy + 13, { line_width = lw, color = C.fg })
+  g:line(cx - 6, cy + 13, cx + 6, cy + 13, { line_width = lw, color = C.fg })
 end
 
 function M.draw_more_icon(g, cx, cy, C)

@@ -1,4 +1,4 @@
--- Artist screen: Albums & Singles (/artists/{id}/albums) + Tracks (/search artist).
+-- Artist screen: Top 10 Songs (/search artist filter) + Albums (/artists/{id}/albums).
 local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
@@ -22,13 +22,13 @@ function M.draw(g, W, H, C)
   U.draw_text(g, math.floor((W - U.text_w(tfont, title)) / 2), 20, title, tfont, C.fg, S.toast_msg == '')
 
   I.draw_refresh_icon(g, W - 40, 32, C)
-  S.add_button(W - 76, 6, 64, 52, BR.fetch_artist)
+  S.add_button(W - 76, 6, 64, 52, function() BR.fetch_artist(false) end)
 
-  -- Tabs
+  -- Tabs: Top 10 Songs on left (default), Albums on right
   local pad, gap = 20, 10
   local w2 = math.floor((W - pad * 2 - gap) / 2)
-  I.draw_opt_btn(g, pad, 66, w2, 42, 'Albums', S.artist.tab == 'albums', C, function() BR.set_artist_tab('albums') end)
-  I.draw_opt_btn(g, pad + w2 + gap, 66, w2, 42, 'Tracks', S.artist.tab == 'tracks', C, function() BR.set_artist_tab('tracks') end)
+  I.draw_opt_btn(g, pad, 66, w2, 42, 'Top 10 Songs', S.artist.tab == 'tracks', C, function() BR.set_artist_tab('tracks') end)
+  I.draw_opt_btn(g, pad + w2 + gap, 66, w2, 42, 'Albums', S.artist.tab == 'albums', C, function() BR.set_artist_tab('albums') end)
 
   -- 5 Rows
   local list_y = 126
@@ -58,7 +58,8 @@ function M.draw(g, W, H, C)
       if not it then break end
       local ry = list_y + slot * row_h
 
-      U.draw_text(g, 24, ry + 18, U.fit_single_line(fm, it.name or '', text_w_max), fm, C.fg, true)
+      local head = is_tracks and (tostring(idx) .. '. ' .. (it.name or '')) or (it.name or '')
+      U.draw_text(g, 24, ry + 18, U.fit_single_line(fm, head, text_w_max), fm, C.fg, true)
       local sub = ''
       if is_tracks then
         sub = (it.album_name ~= '' and it.album_name or it.artist or '') .. ((it.duration_ms or 0) > 0 and ('  |  ' .. U.format_ms(it.duration_ms)) or '')
