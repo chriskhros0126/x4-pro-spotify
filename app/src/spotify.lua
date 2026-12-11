@@ -94,7 +94,7 @@ function M.parse_spotify_error(resp, context)
     if reason == 'PREMIUM_REQUIRED' then
       return 'Spotify Premium required.'
     end
-    if context == 'playlists' or context == 'add_playlist' or context == 'recent' or context == 'top' then
+    if context == 'playlists' or context == 'recent' or context == 'top' then
       return 'Permission needed: re-run SpotifyLogin.exe'
     end
   end

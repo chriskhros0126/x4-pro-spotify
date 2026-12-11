@@ -19,7 +19,7 @@ An e-ink friendly **Spotify Remote** app for the **Xteink X4 Pro**. Control your
 - **Playback Controls & Volume**: Shuffle, Previous, Play / Pause, Next, Repeat, Mute, `-` / `+` buttons (`10%` steps), and a tappable 10-step volume bar.
 - **Search & Browse Hub (top-right Search icon)**:
   - **Search Spotify**: Search Songs, Artists (opens Top 10 Songs & Albums), Albums, or Playlists, and tap any song to play it right away or **`+Q`** to queue it.
-  - **Playing Now**: See what's playing, view **Up Next** queue, save the active track to a playlist (`+ Playlist`), or jump to its **Album** / **Artist**.
+  - **Playing Now**: See what's playing, view **Up Next** queue, or jump to its **Album** / **Artist**.
   - **Playlist**: Quick access to your saved playlists (tap a playlist cover to start playing or tap its title to browse songs inside).
   - **Top Favourite**: Browse **Top Tracks**, **Top Artists** (`4 Weeks`, `6 Months`, `All Time`), and **Recently Played**.
 - **Device Selector**: Tap the top-center device pill to view your available Spotify Connect devices and transfer playback.
@@ -40,7 +40,7 @@ Grab the latest release files from the [**Releases**](https://github.com/chriskh
 
 ### Step 1: Create `spotify.txt`
 
-> *(Upgrading from v2.x? Re-run `SpotifyLogin.exe` or `get_spotify_token.py` once so your `spotify.txt` includes permissions for Recently Played, Top Charts, and Adding Tracks to Playlists.)*
+> *(Upgrading from v2.x? Re-run `SpotifyLogin.exe` or `get_spotify_token.py` once so your `spotify.txt` includes permissions for Recently Played and Top Charts.)*
 
 1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and sign in with your Spotify account.
 2. Click **Create app** (or open an existing app):

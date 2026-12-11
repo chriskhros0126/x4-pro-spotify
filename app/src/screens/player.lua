@@ -16,7 +16,7 @@ function M.draw(g, W, H, C)
   local fs = U.get_font('small')
   local s_lh = U.line_h(fs, 20)
 
-  -- Group 1: Balanced Top Bar (Home + Settings on left, Device pill centered, Refresh + Playlists on right)
+  -- Group 1: Balanced Top Bar (Home + Settings on left, Device pill centered, Refresh + Search on right)
   local top_cy = 40
   I.draw_home_icon(g, 40, top_cy, C)
   S.add_button(12, 12, 54, 56, A.do_exit)

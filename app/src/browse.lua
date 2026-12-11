@@ -1,4 +1,4 @@
--- Browsing screens & actions: Queue, Playlist/Album Tracks, Search, Recent, Top Charts, Artist, Add to Playlist.
+-- Browsing screens & actions: Queue, Playlist/Album Tracks, Search, Recent, Top Charts, Artist.
 local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
@@ -368,58 +368,6 @@ function M.reload_tracklist()
   elseif S.list.mode == 'recent' then
     M.fetch_recent()
   end
-end
-
--- Add current track to a chosen playlist
-function M.open_add_to_playlist()
-  if not ST.has_creds() then return end
-  if (S.track.uri or '') == '' then
-    U.show_toast('No track playing to add.')
-    return
-  end
-  S.pl_mode = 'pick_add'
-  S.screen = 'playlists'
-  if #S.playlists == 0 then
-    S.pl_page = 1
-    A.fetch_playlists(0, false)
-  else
-    U.refresh_ui()
-    A.load_visible_thumbs()
-  end
-end
-
-function M.add_current_track_to_playlist(pl, use_legacy_tracks)
-  if (S.busy and not S.busy_silent) or not ST.has_creds() or not pl then return end
-  if (S.track.uri or '') == '' or pl.id == '' then
-    U.show_toast('Cannot add current track.')
-    return
-  end
-  S.req_seq = S.req_seq + 1
-  local seq = S.req_seq
-  S.busy = true
-  S.busy_silent = true
-  U.keep_wifi(C_CFG.WIFI_KEEP_MS)
-
-  local sub = use_legacy_tracks and 'tracks' or 'items'
-  local path = '/v1/playlists/' .. pl.id .. '/' .. sub
-  local body = U.json_encode({ uris = { S.track.uri } })
-  SP.spotify_call(seq, 'POST', path, body, false, function(resp, st)
-    if (st == 404 or st == 405) and not use_legacy_tracks then
-      S.busy = false
-      M.add_current_track_to_playlist(pl, true)
-      return
-    end
-    if st >= 200 and st < 300 then
-      S.pl_mode = 'browse'
-      S.screen = 'player'
-      SP.finish_busy(nil, true)
-      U.show_toast('Added to ' .. pl.name)
-    else
-      local msg = SP.parse_spotify_error(resp, 'add_playlist')
-      SP.finish_busy(nil, true)
-      U.show_toast(msg)
-    end
-  end)
 end
 
 -- Global Search (Track / Album / Artist / Playlist, limit=10 per Feb 2026 rules)

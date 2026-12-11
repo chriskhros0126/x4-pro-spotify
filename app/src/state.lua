@@ -46,7 +46,6 @@ local M = {
   toast_msg = '',
   toast_timer = nil,
   lyrics_timer = nil,
-  pl_mode = 'browse', -- 'browse' | 'pick_add'
   pl_return_screen = 'player',
 
   update = {

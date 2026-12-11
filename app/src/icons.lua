@@ -249,13 +249,6 @@ function M.draw_queue_icon(g, cx, cy, C)
   g:line(cx + 9, cy + 4, cx + 9, cy + 10, { line_width = lw, color = C.fg })
 end
 
-function M.draw_plus_icon(g, cx, cy, C)
-  local lw = C_CFG.ICON_LW
-  g:circle(cx, cy, 12, { line_width = lw, color = C.fg })
-  g:line(cx - 6, cy, cx + 6, cy, { line_width = lw, color = C.fg })
-  g:line(cx, cy - 6, cx, cy + 6, { line_width = lw, color = C.fg })
-end
-
 function M.draw_clock_icon(g, cx, cy, C)
   local lw = C_CFG.ICON_LW
   g:circle(cx, cy, 12, { line_width = lw, color = C.fg })

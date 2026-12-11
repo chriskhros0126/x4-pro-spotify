@@ -168,10 +168,9 @@ function M.draw(g, W, H, C)
   S.add_button(card_x, 114, card_w, 86, function() BR.open_queue('hub') end)
 
   local qgap = 8
-  local qw = math.floor((card_w - qgap * 3) / 4)
+  local qw = math.floor((card_w - qgap * 2) / 3)
   local qactions = {
     { 'Up Next', function() BR.open_queue('hub') end },
-    { '+ Playlist', BR.open_add_to_playlist },
     { 'Album', function() BR.open_album_tracks(S.track.album_id, S.track.album_name, 'hub') end },
     { 'Artist', function() BR.open_artist(S.track.artist_id, S.track.artist_name, 'hub') end },
   }

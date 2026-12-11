@@ -36,8 +36,6 @@ SCOPES = (
     'user-read-currently-playing '
     'playlist-read-private '
     'playlist-read-collaborative '
-    'playlist-modify-private '
-    'playlist-modify-public '
     'user-read-recently-played '
     'user-top-read'
 )
