@@ -15,12 +15,12 @@ An e-ink friendly **Spotify Remote** app for the **Xteink X4 Pro**. Control your
 ## Features
 
 - **Now Playing & Album Art**: Shows the current track title, artist, album cover (automatically adapting to Light and Dark mode), and a **seekable progress bar** — tap anywhere along the bar to jump to that timestamp, tap the title to open its album, or tap the artist to see their Top 10 songs and albums.
-- **Synced Lyrics (`lrclib.net`)**: Tap the Microphone icon next to the title to view live timestamped lyrics that advance automatically, with manual page scrolling and plain-text fallback.
+- **Synced Lyrics (`lrclib.net`)**: Tap the Microphone icon next to the title to view live timestamped lyrics that advance automatically — tap any line to jump playback to that timestamp, switch to timestamped manual sections (`Prev` / `Next`), or browse plain-text lyrics.
 - **Playback Controls & Volume**: Shuffle, Previous, Play / Pause, Next, Repeat, Mute, `-` / `+` buttons (`10%` steps), and a tappable 10-step volume bar.
-- **Search & Browse Hub (top-right Search icon)**:
-  - **Search Spotify**: Search Songs, Artists (opens Top 10 Songs & Albums), Albums, or Playlists, and tap any song to play it right away or **`+Q`** to queue it.
+- **Search & Browse Hub (top-right Search icon)**: Unified cover-card layout across lists, albums, artists, and search results:
+  - **Search Spotify**: Search Songs, Artists (opens Top 10 Songs & Albums), Albums, or Playlists, tap any song to play it right away, or tap **`+Q`** to queue it.
   - **Playing Now**: See what's playing, view **Up Next** queue, or jump to its **Album** / **Artist**.
-  - **Playlist**: Quick access to your saved playlists (tap a playlist cover to start playing or tap its title to browse songs inside).
+  - **Playlist**: Quick access to your saved playlists (tap a cover to start playing or tap the card to browse songs inside).
   - **Top Favourite**: Browse **Top Tracks**, **Top Artists** (`4 Weeks`, `6 Months`, `All Time`), and **Recently Played**.
 - **Device Selector**: Tap the top-center device pill to view your available Spotify Connect devices and transfer playback.
 - **Physical Side Keys**: Skip Previous / Next on the player screen, or turn pages in Playlists, Devices, Tracklists, Search, Top Charts, Artist pages, and Lyrics.

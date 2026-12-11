@@ -3,7 +3,6 @@ local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
 local ST = require('storage')
-local CACHE = require('cache')
 
 local M = {}
 
@@ -218,10 +217,9 @@ function M.cover_request_url(orig_url, size_px, inv_override)
   local is_bw = (S.prefs.cover_mode == 'bw')
   local con = is_bw and '25' or '15'
   local sharp = is_bw and '1.5' or '1.2'
-  local q = (sz <= 160) and '82' or '88'
   local base = 'https://images.weserv.nl/?url=' .. U.urlenc(orig_url)
     .. '&w=' .. tostring(sz) .. '&h=' .. tostring(sz)
-    .. '&fit=cover&output=jpg&q=' .. q .. '&gam=1.25&con=' .. con .. '&sharp=' .. sharp
+    .. '&fit=cover&output=jpg&q=90&gam=1.25&con=' .. con .. '&sharp=' .. sharp
   if inv then
     return base .. '&sat=0&filt=negate'
   end
@@ -244,31 +242,12 @@ function M.fetch_cover(seq, url, prev_snap, fallback_direct, inv_target, weserv_
     M.finish_busy(nil, (not S.busy_silent) or prev_snap ~= M.track_snapshot())
     return
   end
-  -- Release any previous cover bitmap before decode or TLS to free ESP32-S3 heap
+  -- Release any previous cover bitmap before TLS + decode to free ESP32-S3 heap
   if S.cover_img ~= nil then
     U.release_cover()
   end
-  local sz = U.cover_box_size()
-  local ckey = CACHE.make_key(url, sz, want_inv, S.prefs.cover_mode)
-  if not fallback_direct then
-    local cached = CACHE.get(ckey, false)
-    if cached then
-      local cimg = U.decode_image(cached, 512)
-      if cimg then
-        S.cover_img = cimg
-        S.cover_base_url = url
-        S.cover_inv = want_inv
-        S.cover_fail_key = ''
-        S.cover_fail_ms = nil
-        M.finish_busy(nil, (not S.busy_silent) or prev_snap ~= M.track_snapshot())
-        return
-      else
-        CACHE.evict(ckey)
-      end
-    end
-  end
   S.cover_base_url = url
-  local req_url = fallback_direct and url or M.cover_request_url(url, sz, want_inv)
+  local req_url = fallback_direct and url or M.cover_request_url(url, U.cover_box_size(), want_inv)
   M.net_send(seq, {
     url = req_url,
     method = 'GET',
@@ -289,9 +268,6 @@ function M.fetch_cover(seq, url, prev_snap, fallback_direct, inv_target, weserv_
         S.cover_fail_key = ''
         S.cover_fail_ms = nil
         decoded = true
-        if not fallback_direct then
-          CACHE.put(ckey, resp.body, false)
-        end
       end
     end
     if not decoded and req_url ~= url and not fallback_direct then

@@ -3,7 +3,6 @@ local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
 local SP = require('spotify')
-local CACHE = require('cache')
 
 local M = {}
 
@@ -372,7 +371,6 @@ function M.download_update()
   -- Free cached cover bitmaps before buffering update chunks in RAM
   U.release_cover()
   U.release_thumbs(nil)
-  CACHE.clear_mem()
   pcall(function()
     if ctx.gc and ctx.gc.collect then ctx.gc:collect() end
   end)

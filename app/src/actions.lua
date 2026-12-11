@@ -5,7 +5,6 @@ local U = require('util')
 local ST = require('storage')
 local SP = require('spotify')
 local CARDS = require('cards')
-local CACHE = require('cache')
 
 local M = {}
 
@@ -523,7 +522,6 @@ function M.set_show_cover(on)
   if not S.prefs.show_cover then
     U.release_cover()
     CARDS.cancel_thumbs(true)
-    CACHE.clear_all()
   end
   U.refresh_ui()
 end
@@ -623,7 +621,6 @@ function M.cleanup_resources()
   U.cancel_active_job()
   U.release_cover()
   U.release_thumbs(nil)
-  CACHE.clear_mem()
   U.keep_wifi(1)
 end
 

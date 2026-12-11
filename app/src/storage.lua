@@ -167,6 +167,20 @@ function M.load_saved()
     if type(t.updated_at) == 'string' then S.track.updated_at = t.updated_at end
   end
 
+  -- Remove any leftover v3.3.0 image cache files if present
+  local legacy_idx = U.storage_read('img_cache_idx.json')
+  if type(legacy_idx) == 'string' and legacy_idx ~= '' then
+    local entries = U.json_decode(legacy_idx)
+    if type(entries) == 'table' then
+      for _k, entry in ipairs(entries) do
+        if type(entry) == 'table' and type(entry.k) == 'string' and entry.k ~= '' then
+          pcall(function() ctx.storage:remove(entry.k) end)
+        end
+      end
+    end
+    pcall(function() ctx.storage:remove('img_cache_idx.json') end)
+  end
+
   local _ok, problem = M.import_creds_file()
   if problem then
     S.err_msg = problem

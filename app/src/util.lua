@@ -720,17 +720,6 @@ function M.sanitize_cred_val(v)
   return s
 end
 
-function M.hash_hex(s)
-  local txt = tostring(s or '')
-  local h1, h2 = 2166136261, 3339675911
-  for i = 1, #txt do
-    local b = txt:byte(i)
-    h1 = (h1 * 16777619 + b + i) % 4294967296
-    h2 = (h2 * 65599 + b * 31 + #txt) % 4294967296
-  end
-  return string.format('%08x%08x', h1, h2)
-end
-
 function M.parse_kv(raw)
   local t = {}
   for line in (tostring(raw or '') .. '\n'):gmatch('([^\n]*)\n') do
