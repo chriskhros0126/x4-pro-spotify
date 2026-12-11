@@ -128,10 +128,7 @@ function on_input(_c, ev)
             A.close_settings()
           elseif S.screen == 'hub' then
             if S.search.query ~= '' then
-              S.search.query = ''
-              S.search.items = {}
-              S.search.err = ''
-              U.refresh_ui()
+              BR.clear_search()
             else
               A.close_hub()
             end

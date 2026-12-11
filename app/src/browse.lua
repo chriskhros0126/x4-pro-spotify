@@ -5,6 +5,7 @@ local U = require('util')
 local ST = require('storage')
 local SP = require('spotify')
 local A = require('actions')
+local CARDS = require('cards')
 
 local M = {}
 
@@ -30,7 +31,10 @@ function M.play_uri(uri, label, ctx_uri, return_to_player)
   S.busy_silent = true
   S.busy_label = ''
   S.err_msg = ''
-  if return_to_player then S.screen = 'player' end
+  if return_to_player then
+    CARDS.cancel_thumbs(true)
+    S.screen = 'player'
+  end
   U.keep_wifi(C_CFG.WIFI_KEEP_MS)
   if return_to_player then U.refresh_ui() end
 
@@ -85,7 +89,11 @@ function M.close_tracklist()
   local ret = S.list.return_screen or 'player'
   S.screen = ret
   U.refresh_ui()
-  if ret == 'playlists' then A.load_visible_thumbs() end
+  if CARDS.is_thumb_screen() then
+    CARDS.load_active_thumbs()
+  else
+    CARDS.cancel_thumbs(true)
+  end
 end
 
 function M.play_list_item(item)
@@ -102,6 +110,7 @@ end
 function M.fetch_queue()
   if S.busy and not S.busy_silent then return end
   if not ST.has_creds() then return end
+  CARDS.cancel_thumbs(true)
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.list.loading = true
@@ -134,6 +143,7 @@ function M.fetch_queue()
     S.list.items = out
     S.list.total = #out
     SP.finish_busy(nil, S.screen == 'tracklist')
+    CARDS.load_active_thumbs()
   end)
 end
 
@@ -144,6 +154,7 @@ function M.open_queue(return_screen)
     context_uri = '',
     playlist_id = '',
     album_id = '',
+    album_thumb_url = '',
     items = {},
     total = 0,
     page = 1,
@@ -158,6 +169,7 @@ end
 function M.fetch_playlist_tracks(pl_id, offset, append, use_legacy_tracks)
   if S.busy and not S.busy_silent then return end
   if not ST.has_creds() or pl_id == '' then return end
+  CARDS.cancel_thumbs(not append)
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.list.loading = true
@@ -199,6 +211,7 @@ function M.fetch_playlist_tracks(pl_id, offset, append, use_legacy_tracks)
     end
     S.list.total = math.floor(tonumber(d.total) or #S.list.items)
     SP.finish_busy(nil, S.screen == 'tracklist')
+    CARDS.load_active_thumbs()
   end)
 end
 
@@ -210,6 +223,7 @@ function M.open_playlist_tracks(pl, return_screen)
     context_uri = pl.uri or '',
     playlist_id = pl.id or '',
     album_id = '',
+    album_thumb_url = '',
     items = {},
     total = tonumber(pl.total) or 0,
     page = 1,
@@ -224,6 +238,7 @@ end
 function M.fetch_album_tracks(album_id)
   if S.busy and not S.busy_silent then return end
   if not ST.has_creds() or album_id == '' then return end
+  CARDS.cancel_thumbs(true)
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.list.loading = true
@@ -253,16 +268,18 @@ function M.fetch_album_tracks(album_id)
       if tr then
         tr.album_id = album_id
         tr.album_name = S.list.title
+        tr.thumb_url = (tr.thumb_url and tr.thumb_url ~= '') and tr.thumb_url or (S.list.album_thumb_url or '')
         out[#out + 1] = tr
       end
     end
     S.list.items = out
     S.list.total = math.floor(tonumber(d.total) or #out)
     SP.finish_busy(nil, S.screen == 'tracklist')
+    CARDS.load_active_thumbs()
   end)
 end
 
-function M.open_album_tracks(album_id, album_name, return_screen)
+function M.open_album_tracks(album_id, album_name, return_screen, album_thumb_url)
   if not album_id or album_id == '' then
     U.show_toast('No album info for this item.')
     return
@@ -273,6 +290,7 @@ function M.open_album_tracks(album_id, album_name, return_screen)
     context_uri = 'spotify:album:' .. album_id,
     playlist_id = '',
     album_id = album_id,
+    album_thumb_url = album_thumb_url or '',
     items = {},
     total = 0,
     page = 1,
@@ -287,6 +305,7 @@ end
 function M.fetch_recent()
   if S.busy and not S.busy_silent then return end
   if not ST.has_creds() then return end
+  CARDS.cancel_thumbs(true)
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.list.loading = true
@@ -322,6 +341,7 @@ function M.fetch_recent()
     S.list.items = out
     S.list.total = #out
     SP.finish_busy(nil, S.screen == 'tracklist')
+    CARDS.load_active_thumbs()
   end)
 end
 
@@ -332,6 +352,7 @@ function M.open_recent(return_screen)
     context_uri = '',
     playlist_id = '',
     album_id = '',
+    album_thumb_url = '',
     items = {},
     total = 0,
     page = 1,
@@ -354,6 +375,7 @@ function M.step_list_page(delta)
     M.fetch_playlist_tracks(S.list.playlist_id, #S.list.items, true, false)
   else
     U.refresh_ui()
+    CARDS.load_active_thumbs()
   end
 end
 
@@ -375,10 +397,24 @@ function M.open_search()
   if not ST.has_creds() then return end
   S.screen = 'search'
   U.refresh_ui()
+  if S.search.query ~= '' and #S.search.items > 0 then
+    CARDS.load_active_thumbs()
+  end
 end
 
 function M.close_search()
+  CARDS.cancel_thumbs(true)
   S.screen = 'hub'
+  U.refresh_ui()
+end
+
+function M.clear_search()
+  if S.search.query == '' and #S.search.items == 0 and S.search.err == '' then return end
+  S.search.query = ''
+  S.search.items = {}
+  S.search.err = ''
+  S.search.page = 1
+  CARDS.cancel_thumbs(true)
   U.refresh_ui()
 end
 
@@ -393,16 +429,19 @@ function M.step_search_page(delta)
   if target < 1 or target > tp then return end
   S.search.page = target
   U.refresh_ui()
+  CARDS.load_active_thumbs()
 end
 
 function M.run_search()
   if S.search.query == '' or not ST.has_creds() then
     S.search.items = {}
     S.search.err = ''
+    CARDS.cancel_thumbs(true)
     U.refresh_ui()
     return
   end
   if S.busy and not S.busy_silent then return end
+  CARDS.cancel_thumbs(true)
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.search.loading = true
@@ -449,14 +488,20 @@ function M.run_search()
                 uri = tostring(it.uri or ''),
                 name = tostring(it.name or 'Album'),
                 artist = aname,
+                year = tostring(it.release_date or ''):sub(1, 4),
+                album_type = tostring(it.album_type or 'album'),
                 total = tonumber(it.total_tracks) or 0,
+                thumb_url = U.pick_thumb_url(it.images),
               }
             elseif S.search.tab == 'artist' then
+              local genres = (type(it.genres) == 'table' and #it.genres > 0) and tostring(it.genres[1] or '') or ''
               out[#out + 1] = {
                 kind = 'artist',
                 id = tostring(it.id or ''),
                 uri = tostring(it.uri or ''),
                 name = tostring(it.name or 'Artist'),
+                genre = genres,
+                thumb_url = U.pick_thumb_url(it.images),
               }
             elseif S.search.tab == 'playlist' then
               local owner = (type(it.owner) == 'table' and type(it.owner.display_name) == 'string') and it.owner.display_name or ''
@@ -467,7 +512,9 @@ function M.run_search()
                 uri = tostring(it.uri or ''),
                 name = tostring(it.name or 'Playlist'),
                 owner = owner,
+                desc = U.clean_html(it.description or ''),
                 total = math.floor(total),
+                thumb_url = U.pick_thumb_url(it.images),
               }
             end
           end
@@ -476,6 +523,7 @@ function M.run_search()
     end
     S.search.items = out
     SP.finish_busy(nil, S.screen == 'hub' or S.screen == 'search')
+    CARDS.load_active_thumbs()
   end)
 end
 
@@ -509,6 +557,7 @@ end
 function M.fetch_top()
   if S.busy and not S.busy_silent then return end
   if not ST.has_creds() then return end
+  CARDS.cancel_thumbs(true)
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.top.loading = true
@@ -549,12 +598,14 @@ function M.fetch_top()
             uri = tostring(it.uri or ''),
             name = tostring(it.name or 'Artist'),
             genre = genres,
+            thumb_url = U.pick_thumb_url(it.images),
           }
         end
       end
     end
     S.top.items = out
     SP.finish_busy(nil, S.screen == 'top')
+    CARDS.load_active_thumbs()
   end)
 end
 
@@ -569,10 +620,12 @@ function M.open_top(initial_kind)
     M.fetch_top()
   else
     U.refresh_ui()
+    CARDS.load_active_thumbs()
   end
 end
 
 function M.close_top()
+  CARDS.cancel_thumbs(true)
   S.screen = 'hub'
   U.refresh_ui()
 end
@@ -602,12 +655,14 @@ function M.step_top_page(delta)
   if target < 1 or target > tp then return end
   S.top.page = target
   U.refresh_ui()
+  CARDS.load_active_thumbs()
 end
 
 -- Artist View (Top 10 Songs via /search artist filter + Albums via /artists/{id}/albums)
 function M.fetch_artist(use_plain_query)
   if S.busy and not S.busy_silent then return end
   if not ST.has_creds() then return end
+  if not use_plain_query then CARDS.cancel_thumbs(true) end
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.artist.loading = true
@@ -648,6 +703,7 @@ function M.fetch_artist(use_plain_query)
               year = tostring(it.release_date or ''):sub(1, 4),
               album_type = tostring(it.album_type or 'album'),
               total = tonumber(it.total_tracks) or 0,
+              thumb_url = U.pick_thumb_url(it.images),
             }
           end
         end
@@ -669,6 +725,7 @@ function M.fetch_artist(use_plain_query)
     S.artist.loading = false
     S.artist.items = out
     SP.finish_busy(nil, S.screen == 'artist')
+    CARDS.load_active_thumbs()
   end)
 end
 
@@ -694,6 +751,11 @@ end
 function M.close_artist()
   S.screen = S.artist.return_screen or 'player'
   U.refresh_ui()
+  if CARDS.is_thumb_screen() then
+    CARDS.load_active_thumbs()
+  else
+    CARDS.cancel_thumbs(true)
+  end
 end
 
 function M.set_artist_tab(tab)
@@ -714,6 +776,7 @@ function M.step_artist_page(delta)
   if target < 1 or target > tp then return end
   S.artist.page = target
   U.refresh_ui()
+  CARDS.load_active_thumbs()
 end
 
 return M

@@ -206,32 +206,8 @@ function M.spotify_call(seq, method, path, body_str, retried, on_success)
   end)
 end
 
-function M.pick_cover_url(images, min_w, max_w)
-  if type(images) ~= 'table' or #images == 0 then return '' end
-  local lo, hi = min_w or 372, max_w or 1000
-  local best_mid, best_mid_w = nil, 999999
-  local best_small, best_small_w = nil, 0
-  for _k, im in ipairs(images) do
-    if type(im) == 'table' and type(im.url) == 'string' and im.url ~= '' then
-      local w = tonumber(im.width) or 0
-      if w >= lo and w <= hi and w < best_mid_w then
-        best_mid = im.url
-        best_mid_w = w
-      elseif w > 0 and w < lo and w > best_small_w then
-        best_small = im.url
-        best_small_w = w
-      end
-    end
-  end
-  if best_mid then return best_mid end
-  if best_small then return best_small end
-  local last = images[#images]
-  return (type(last) == 'table' and type(last.url) == 'string') and last.url or ''
-end
-
-function M.pick_thumb_url(images)
-  return M.pick_cover_url(images, 88, 320)
-end
+M.pick_cover_url = U.pick_cover_url
+M.pick_thumb_url = U.pick_thumb_url
 
 function M.cover_request_url(orig_url, size_px, inv_override)
   if type(orig_url) ~= 'string' or orig_url == '' then return '' end

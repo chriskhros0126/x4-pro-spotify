@@ -508,6 +508,33 @@ function M.parse_lrc(raw)
   return out
 end
 
+function M.pick_cover_url(images, min_w, max_w)
+  if type(images) ~= 'table' or #images == 0 then return '' end
+  local lo, hi = min_w or 372, max_w or 1000
+  local best_mid, best_mid_w = nil, 999999
+  local best_small, best_small_w = nil, 0
+  for _k, im in ipairs(images) do
+    if type(im) == 'table' and type(im.url) == 'string' and im.url ~= '' then
+      local w = tonumber(im.width) or 0
+      if w >= lo and w <= hi and w < best_mid_w then
+        best_mid = im.url
+        best_mid_w = w
+      elseif w > 0 and w < lo and w > best_small_w then
+        best_small = im.url
+        best_small_w = w
+      end
+    end
+  end
+  if best_mid then return best_mid end
+  if best_small then return best_small end
+  local last = images[#images]
+  return (type(last) == 'table' and type(last.url) == 'string') and last.url or ''
+end
+
+function M.pick_thumb_url(images)
+  return M.pick_cover_url(images, 88, 320)
+end
+
 function M.extract_track_item(item)
   if type(item) ~= 'table' then return nil end
   local uri = type(item.uri) == 'string' and item.uri or ''
@@ -535,6 +562,14 @@ function M.extract_track_item(item)
   if artist_str == '' then artist_str = 'Unknown Artist' end
   local album_id = (type(item.album) == 'table' and type(item.album.id) == 'string') and item.album.id or ''
   local album_name = (type(item.album) == 'table' and type(item.album.name) == 'string') and item.album.name or ''
+  local imgs = nil
+  if type(item.album) == 'table' and type(item.album.images) == 'table' then
+    imgs = item.album.images
+  elseif type(item.images) == 'table' then
+    imgs = item.images
+  elseif type(item.show) == 'table' and type(item.show.images) == 'table' then
+    imgs = item.show.images
+  end
   return {
     id = type(item.id) == 'string' and item.id or '',
     uri = uri,
@@ -544,6 +579,7 @@ function M.extract_track_item(item)
     artist_name = first_aname,
     album_id = album_id,
     album_name = album_name,
+    thumb_url = imgs and M.pick_thumb_url(imgs) or '',
     duration_ms = math.floor(tonumber(item.duration_ms) or 0),
   }
 end
@@ -603,18 +639,37 @@ function M.format_est_duration(total_tracks)
   return '~' .. tostring(h) .. 'h ' .. tostring(m) .. 'm'
 end
 
-function M.release_pl_thumbs(keep_uris)
+function M.filtered_playlists()
+  if S.pl_query == '' then return S.playlists end
+  local q = S.pl_query:lower()
+  local out = {}
+  for _k, pl in ipairs(S.playlists) do
+    if pl.name:lower():find(q, 1, true)
+      or (pl.desc and pl.desc:lower():find(q, 1, true))
+      or (pl.owner and pl.owner:lower():find(q, 1, true)) then
+      out[#out + 1] = pl
+    end
+  end
+  return out
+end
+
+function M.release_thumbs(keep_urls)
   local to_del = {}
-  for k_uri, v_img in pairs(S.pl_thumbs) do
-    if not keep_uris or not keep_uris[k_uri] then
-      to_del[#to_del + 1] = { uri = k_uri, img = v_img }
+  for k_url, v_img in pairs(S.thumbs) do
+    if not keep_urls or not keep_urls[k_url] then
+      to_del[#to_del + 1] = { url = k_url, img = v_img }
     end
   end
   for _k, entry in ipairs(to_del) do
-    S.pl_thumbs[entry.uri] = nil
+    S.thumbs[entry.url] = nil
     if entry.img then
       pcall(function() entry.img:release() end)
     end
+  end
+  if #to_del > 0 then
+    pcall(function()
+      if ctx.gc and ctx.gc.collect then ctx.gc:collect() end
+    end)
   end
 end
 

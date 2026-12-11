@@ -73,7 +73,7 @@ function M.draw(g, W, H, C)
   U.draw_text(g, tx, 472, title_txt, fl, C.fg, true)
   if (S.track.album_id or '') ~= '' then
     S.add_button(tx, 466, max_tw, 38, function()
-      BR.open_album_tracks(S.track.album_id, S.track.album_name, 'player')
+      BR.open_album_tracks(S.track.album_id, S.track.album_name, 'player', S.track.cover_url)
     end)
   end
 

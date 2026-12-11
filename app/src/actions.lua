@@ -4,99 +4,12 @@ local S = require('state')
 local U = require('util')
 local ST = require('storage')
 local SP = require('spotify')
+local CARDS = require('cards')
 
 local M = {}
 
-function M.filtered_playlists()
-  if S.pl_query == '' then return S.playlists end
-  local q = S.pl_query:lower()
-  local out = {}
-  for _k, pl in ipairs(S.playlists) do
-    if pl.name:lower():find(q, 1, true)
-      or (pl.desc and pl.desc:lower():find(q, 1, true))
-      or (pl.owner and pl.owner:lower():find(q, 1, true)) then
-      out[#out + 1] = pl
-    end
-  end
-  return out
-end
-
-function M.pump_thumb_queue(tseq, any_loaded)
-  if S.leaving or S.screen ~= 'playlists' or tseq ~= S.pl_thumb_seq then
-    if S.busy and S.busy_silent then SP.finish_busy(nil, false) end
-    return
-  end
-  local it = table.remove(S.pl_thumb_queue, 1)
-  if not it then
-    if S.busy and S.busy_silent then
-      SP.finish_busy(nil, any_loaded)
-    elseif any_loaded then
-      U.refresh_ui()
-    end
-    return
-  end
-  S.req_seq = S.req_seq + 1
-  local seq = S.req_seq
-  S.busy = true
-  S.busy_silent = true
-  S.busy_label = ''
-  U.keep_wifi(C_CFG.WIFI_KEEP_MS)
-  SP.net_send(seq, {
-    url = SP.cover_request_url(it.thumb_url, 124),
-    method = 'GET',
-    headers = { ['Accept'] = 'image/jpeg', ['User-Agent'] = 'Mozilla/5.0 (Xteink Spotify Remote)' },
-  }, function(resp)
-    if S.leaving or S.screen ~= 'playlists' or tseq ~= S.pl_thumb_seq then return end
-    if resp and resp.ok and tonumber(resp.status) == 200 and type(resp.body) == 'string' and #resp.body > 0 then
-      local img = U.decode_image(resp.body, 256)
-      if img then
-        if S.pl_thumbs[it.uri] then
-          local old = S.pl_thumbs[it.uri]
-          S.pl_thumbs[it.uri] = nil
-          pcall(function() old:release() end)
-        end
-        S.pl_thumbs[it.uri] = img
-        any_loaded = true
-      end
-    end
-    M.pump_thumb_queue(tseq, any_loaded)
-  end)
-end
-
-function M.load_visible_thumbs()
-  S.pl_thumb_seq = S.pl_thumb_seq + 1
-  local tseq = S.pl_thumb_seq
-  S.pl_thumb_queue = {}
-  if S.prefs.show_cover == false then
-    U.release_pl_thumbs(nil)
-    return
-  end
-  local cur_inv = U.should_invert_cover()
-  if S.pl_thumbs_inv ~= nil and S.pl_thumbs_inv ~= cur_inv then
-    U.release_pl_thumbs(nil)
-  end
-  S.pl_thumbs_inv = cur_inv
-  if S.leaving or S.screen ~= 'playlists' or (S.busy and not S.busy_silent) then return end
-
-  local list = M.filtered_playlists()
-  local start_idx = (S.pl_page - 1) * C_CFG.PL_PER_PAGE + 1
-  local keep = {}
-  for slot = 0, C_CFG.PL_PER_PAGE - 1 do
-    local pl = list[start_idx + slot]
-    if not pl then break end
-    keep[pl.uri] = true
-    if pl.thumb_url ~= '' and not S.pl_thumbs[pl.uri] then
-      S.pl_thumb_queue[#S.pl_thumb_queue + 1] = pl
-    end
-  end
-  U.release_pl_thumbs(keep)
-  if #S.pl_thumb_queue > 0 then
-    M.pump_thumb_queue(tseq, false)
-  elseif S.busy and S.busy_silent then
-    U.cancel_active_job()
-    SP.finish_busy(nil, false)
-  end
-end
+M.filtered_playlists = U.filtered_playlists
+M.load_visible_thumbs = CARDS.load_active_thumbs
 
 function M.fetch_playlists(offset, append)
   if not ST.has_creds() then
@@ -104,8 +17,7 @@ function M.fetch_playlists(offset, append)
     U.refresh_ui()
     return
   end
-  S.pl_thumb_seq = S.pl_thumb_seq + 1
-  S.pl_thumb_queue = {}
+  CARDS.cancel_thumbs(not append)
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
   S.pl_loading = true
@@ -131,7 +43,7 @@ function M.fetch_playlists(offset, append)
       return
     end
     if not append then
-      U.release_pl_thumbs(nil)
+      U.release_thumbs(nil)
       S.playlists = {}
     end
     for _k, pl in ipairs(d.items) do
@@ -159,14 +71,12 @@ function M.fetch_playlists(offset, append)
       S.pl_total = #S.playlists
     end
     SP.finish_busy(nil, true)
-    M.load_visible_thumbs()
+    CARDS.load_active_thumbs()
   end)
 end
 
 function M.close_playlists()
-  S.pl_thumb_seq = S.pl_thumb_seq + 1
-  S.pl_thumb_queue = {}
-  U.release_pl_thumbs(nil)
+  CARDS.cancel_thumbs(true)
   S.screen = S.pl_return_screen or 'player'
   S.pl_return_screen = 'player'
   U.refresh_ui()
@@ -185,7 +95,7 @@ function M.open_playlists(return_screen)
     M.fetch_playlists(0, false)
   else
     U.refresh_ui()
-    M.load_visible_thumbs()
+    CARDS.load_active_thumbs()
   end
 end
 
@@ -197,9 +107,13 @@ function M.open_hub()
   end
   S.screen = 'hub'
   U.refresh_ui()
+  if S.search.query ~= '' then
+    CARDS.load_active_thumbs()
+  end
 end
 
 function M.close_hub()
+  CARDS.cancel_thumbs(true)
   S.screen = 'player'
   U.refresh_ui()
 end
@@ -213,7 +127,7 @@ function M.open_playlist_search()
           S.pl_query = U.trim_val(s)
           S.pl_page = 1
           U.refresh_ui()
-          M.load_visible_thumbs()
+          CARDS.load_active_thumbs()
         end
       end)
     end)
@@ -222,9 +136,7 @@ end
 
 function M.play_playlist(pl)
   if S.busy and not S.busy_silent then return end
-  S.pl_thumb_seq = S.pl_thumb_seq + 1
-  S.pl_thumb_queue = {}
-  U.release_pl_thumbs(nil)
+  CARDS.cancel_thumbs(true)
   S.screen = 'player'
   S.req_seq = S.req_seq + 1
   local seq = S.req_seq
@@ -249,7 +161,7 @@ function M.play_playlist(pl)
 end
 
 function M.playlist_total_pages()
-  local list = M.filtered_playlists()
+  local list = U.filtered_playlists()
   local count = (S.pl_query ~= '') and #list or math.max(#S.playlists, S.pl_total)
   return math.max(1, math.ceil(count / C_CFG.PL_PER_PAGE))
 end
@@ -265,7 +177,7 @@ function M.step_playlist_page(delta)
     M.fetch_playlists(#S.playlists, true)
   else
     U.refresh_ui()
-    M.load_visible_thumbs()
+    CARDS.load_active_thumbs()
   end
 end
 
@@ -627,9 +539,7 @@ function M.set_show_cover(on)
   ST.save_prefs()
   if not S.prefs.show_cover then
     U.release_cover()
-    S.pl_thumb_seq = S.pl_thumb_seq + 1
-    S.pl_thumb_queue = {}
-    U.release_pl_thumbs(nil)
+    CARDS.cancel_thumbs(true)
   end
   U.refresh_ui()
 end
@@ -640,7 +550,7 @@ function M.set_cover_mode(mode)
   S.prefs.cover_mode = mode
   ST.save_prefs()
   U.release_cover()
-  U.release_pl_thumbs(nil)
+  CARDS.cancel_thumbs(true)
   U.refresh_ui()
 end
 
@@ -673,19 +583,18 @@ end
 function M.schedule_theme_cover_sync()
   if S.leaving or not S.initial_sync_done or S.prefs.show_cover == false or not ST.has_creds() then return end
   local cur_inv = U.should_invert_cover()
-  local need_pl = (S.pl_thumbs_inv ~= nil and S.pl_thumbs_inv ~= cur_inv)
-  if need_pl then
-    S.pl_thumb_seq = S.pl_thumb_seq + 1
-    S.pl_thumb_queue = {}
-    U.release_pl_thumbs(nil)
-    S.pl_thumbs_inv = cur_inv
+  local need_thumbs = (S.thumbs_inv ~= nil and S.thumbs_inv ~= cur_inv)
+  if need_thumbs then
+    CARDS.cancel_thumbs(true)
+    S.thumbs_inv = cur_inv
   end
   local want_key = (S.track.cover_url or '') .. '|' .. tostring(cur_inv)
   local need_cover = (S.screen == 'player' and S.track.cover_url ~= '' and U.active_cover_img() == nil and not U.cover_in_cooldown(want_key))
   if need_cover and S.cover_img ~= nil and S.cover_inv ~= cur_inv then
     U.release_cover()
   end
-  if not need_cover and not (need_pl and S.screen == 'playlists') then return end
+  local thumb_screen = CARDS.is_thumb_screen()
+  if not need_cover and not (need_thumbs and thumb_screen) then return end
   if S.theme_sync_timer or S.busy then return end
   local ok, tm = pcall(function()
     return ctx:after(40, function()
@@ -693,8 +602,8 @@ function M.schedule_theme_cover_sync()
         S.theme_sync_timer = nil
         if S.leaving or S.busy or S.prefs.show_cover == false or not ST.has_creds() then return end
         local now_inv = U.should_invert_cover()
-        if S.screen == 'playlists' then
-          M.load_visible_thumbs()
+        if CARDS.is_thumb_screen() then
+          CARDS.load_active_thumbs()
         elseif S.screen == 'player' and S.track.cover_url ~= '' and U.active_cover_img() == nil then
           local wk = S.track.cover_url .. '|' .. tostring(now_inv)
           if U.cover_in_cooldown(wk) then return end
@@ -719,8 +628,7 @@ function M.cleanup_resources()
   S.leaving = true
   S.req_seq = S.req_seq + 1
   S.vol_seq = S.vol_seq + 1
-  S.pl_thumb_seq = S.pl_thumb_seq + 1
-  S.pl_thumb_queue = {}
+  CARDS.cancel_thumbs(false)
   S.busy = false
   S.busy_silent = false
   U.cancel_poll()
@@ -730,7 +638,7 @@ function M.cleanup_resources()
   U.cancel_toast_timer()
   U.cancel_active_job()
   U.release_cover()
-  U.release_pl_thumbs(nil)
+  U.release_thumbs(nil)
   U.keep_wifi(1)
 end
 

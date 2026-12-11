@@ -319,7 +319,7 @@ function M.download_update()
 
   -- Free cached cover bitmaps before buffering update chunks in RAM
   U.release_cover()
-  U.release_pl_thumbs(nil)
+  U.release_thumbs(nil)
   pcall(function()
     if ctx.gc and ctx.gc.collect then ctx.gc:collect() end
   end)
