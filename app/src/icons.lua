@@ -216,4 +216,70 @@ function M.draw_opt_btn(g, x, y, w, h, label, selected, C, fn)
   S.add_button(x, y, w, h, fn)
 end
 
+function M.draw_lyrics_icon(g, cx, cy, C)
+  local lw = C_CFG.ICON_LW
+  g:line(cx - 11, cy - 8, cx + 11, cy - 8, { line_width = lw, color = C.fg })
+  g:line(cx - 11, cy - 1, cx + 6, cy - 1, { line_width = lw, color = C.fg })
+  g:line(cx - 11, cy + 6, cx + 2, cy + 6, { line_width = lw, color = C.fg })
+  g:circle(cx + 8, cy + 8, 3, { fill = true, color = C.fg })
+  g:line(cx + 11, cy + 8, cx + 11, cy - 1, { line_width = lw, color = C.fg })
+end
+
+function M.draw_more_icon(g, cx, cy, C)
+  g:circle(cx - 9, cy, 2, { fill = true, color = C.fg })
+  g:circle(cx, cy, 2, { fill = true, color = C.fg })
+  g:circle(cx + 9, cy, 2, { fill = true, color = C.fg })
+end
+
+function M.draw_queue_icon(g, cx, cy, C)
+  local lw = C_CFG.ICON_LW
+  g:line(cx - 12, cy - 7, cx + 12, cy - 7, { line_width = lw, color = C.fg })
+  g:line(cx - 12, cy, cx + 12, cy, { line_width = lw, color = C.fg })
+  g:line(cx - 12, cy + 7, cx + 2, cy + 7, { line_width = lw, color = C.fg })
+  g:line(cx + 6, cy + 7, cx + 12, cy + 7, { line_width = lw, color = C.fg })
+  g:line(cx + 9, cy + 4, cx + 9, cy + 10, { line_width = lw, color = C.fg })
+end
+
+function M.draw_plus_icon(g, cx, cy, C)
+  local lw = C_CFG.ICON_LW
+  g:circle(cx, cy, 12, { line_width = lw, color = C.fg })
+  g:line(cx - 6, cy, cx + 6, cy, { line_width = lw, color = C.fg })
+  g:line(cx, cy - 6, cx, cy + 6, { line_width = lw, color = C.fg })
+end
+
+function M.draw_clock_icon(g, cx, cy, C)
+  local lw = C_CFG.ICON_LW
+  g:circle(cx, cy, 12, { line_width = lw, color = C.fg })
+  g:polyline({ cx, cy - 7, cx, cy, cx + 5, cy + 3 }, { line_width = lw, color = C.fg })
+end
+
+function M.draw_star_icon(g, cx, cy, C)
+  local lw = C_CFG.ICON_LW
+  g:polyline({
+    cx, cy - 12,
+    cx + 4, cy - 4,
+    cx + 12, cy - 3,
+    cx + 6, cy + 3,
+    cx + 7, cy + 11,
+    cx, cy + 7,
+    cx - 7, cy + 11,
+    cx - 6, cy + 3,
+    cx - 12, cy - 3,
+    cx - 4, cy - 4,
+    cx, cy - 12,
+  }, { line_width = lw, color = C.fg })
+end
+
+function M.draw_album_icon(g, cx, cy, C)
+  local lw = C_CFG.ICON_LW
+  g:circle(cx, cy, 12, { line_width = lw, color = C.fg })
+  g:circle(cx, cy, 4, { line_width = lw, color = C.fg })
+end
+
+function M.draw_artist_icon(g, cx, cy, C)
+  local lw = C_CFG.ICON_LW
+  g:circle(cx, cy - 5, 5, { line_width = lw, color = C.fg })
+  g:arc(cx, cy + 11, 10, 200, 340, { line_width = lw, color = C.fg })
+end
+
 return M

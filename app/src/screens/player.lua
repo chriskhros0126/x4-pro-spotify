@@ -1,9 +1,11 @@
--- Main Now Playing screen: top bar, hero album cover, transport, and 10-box volume meter.
+-- Main Now Playing screen: top bar, hero cover, clickable title/artist/seek, Lyrics & More triggers.
 local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
 local I = require('icons')
 local A = require('actions')
+local BR = require('browse')
+local LY = require('lyrics')
 
 local M = {}
 
@@ -28,9 +30,12 @@ function M.draw(g, W, H, C)
   I.draw_playlist_icon(g, W - 40, top_cy, C)
   S.add_button(W - 66, 12, 54, 56, A.open_playlists)
 
-  -- Center: strictly screen-centered Device Selector pill (or status/error note)
+  -- Center: strictly screen-centered Device Selector pill (or toast/status/error note)
   local center_max = W - 252
-  local top_note = (S.err_msg ~= '' and S.err_msg) or (not S.busy_silent and S.busy_label ~= '' and S.busy_label) or ''
+  local top_note = (S.toast_msg ~= '' and S.toast_msg)
+    or (S.err_msg ~= '' and S.err_msg)
+    or (not S.busy_silent and S.busy_label ~= '' and S.busy_label)
+    or ''
   if top_note ~= '' then
     local fit_note = U.fit_single_line(fs, top_note, center_max)
     local nw = U.text_w(fs, fit_note)
@@ -45,7 +50,7 @@ function M.draw(g, W, H, C)
   end
   S.add_button(120, 12, W - 240, 56, A.open_devices)
 
-  -- Group 2: Now Playing (Hero Cover + Full-Width Title/Artist + Progress Bar)
+  -- Group 2: Now Playing (Hero Cover + Title/Artist + Lyrics/More + Seekable Progress Bar)
   local art_size = U.cover_box_size()
   local art_x = math.floor((W - art_size) / 2)
   local art_y = 82
@@ -63,15 +68,31 @@ function M.draw(g, W, H, C)
   S.add_button(art_x, art_y, art_size, art_size, A.do_refresh)
 
   local tx = 36
-  local max_tw = W - 72
+  local max_tw = W - 168
   local title_txt = U.fit_single_line(fl, S.track.title ~= '' and S.track.title or 'Tap Refresh', max_tw)
   U.draw_text(g, tx, 472, title_txt, fl, C.fg, true)
+  if (S.track.album_id or '') ~= '' then
+    S.add_button(tx, 466, max_tw, 38, function()
+      BR.open_album_tracks(S.track.album_id, S.track.album_name, 'player')
+    end)
+  end
 
   local artist_raw = S.track.artist ~= '' and S.track.artist or ' '
   local artist_txt = U.fit_single_line(fs, artist_raw, max_tw)
   U.draw_text(g, tx, 510, artist_txt, fs, C.fg, false)
+  if (S.track.artist_id or '') ~= '' or (S.track.artist_name or '') ~= '' then
+    S.add_button(tx, 504, max_tw, 32, function()
+      BR.open_artist(S.track.artist_id, S.track.artist_name, 'player')
+    end)
+  end
 
-  -- Progress bar + timestamps
+  I.draw_lyrics_icon(g, W - 96, 498, C)
+  S.add_button(W - 122, 468, 52, 64, LY.open_lyrics)
+
+  I.draw_more_icon(g, W - 44, 498, C)
+  S.add_button(W - 70, 468, 54, 64, A.open_hub)
+
+  -- Tappable seek progress bar + timestamps
   local bar_x = 36
   local bar_w = W - 72
   local bar_y = 552
@@ -92,6 +113,10 @@ function M.draw(g, W, H, C)
     local t_right = U.format_ms(dur)
     U.draw_text(g, bar_x, 564, t_left, fs, C.fg, false)
     U.draw_text(g, bar_x + bar_w - U.text_w(fs, t_right), 564, t_right, fs, C.fg, false)
+    S.add_button(bar_x - 8, bar_y - 18, bar_w + 16, 42, function(tap_x)
+      local frac = math.max(0, math.min(1, (tap_x - bar_x) / bar_w))
+      A.do_seek(math.floor(dur * frac))
+    end)
   end
 
   -- Group 3: Playback Transport (Shuffle, Prev, Play/Pause, Next, Repeat)

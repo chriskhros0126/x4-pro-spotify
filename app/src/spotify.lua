@@ -94,8 +94,8 @@ function M.parse_spotify_error(resp, context)
     if reason == 'PREMIUM_REQUIRED' then
       return 'Spotify Premium required.'
     end
-    if context == 'playlists' then
-      return 'Playlist permission needed: re-run get_spotify_token.py'
+    if context == 'playlists' or context == 'add_playlist' or context == 'recent' or context == 'top' then
+      return 'Permission needed: re-run SpotifyLogin.exe'
     end
   end
   if st == 404 or reason == 'NO_ACTIVE_DEVICE' then
@@ -335,8 +335,14 @@ function M.fetch_state(label, seq_override, silent)
   M.spotify_call(seq, 'GET', '/v1/me/player?additional_types=track,episode', nil, false, function(resp, st)
     S.initial_sync_done = true
     if st == 204 then
+      S.track.id = ''
+      S.track.uri = ''
       S.track.title = 'Nothing Playing'
       S.track.artist = 'Open Spotify on a device'
+      S.track.artist_id = ''
+      S.track.artist_name = ''
+      S.track.album_id = ''
+      S.track.album_name = ''
       S.track.device = ''
       S.track.device_id = ''
       S.track.is_playing = false
@@ -345,6 +351,7 @@ function M.fetch_state(label, seq_override, silent)
       S.track.duration_ms = 0
       S.track.context_uri = ''
       S.track.updated_at = U.clock_label()
+      S.track_sync_ms = U.now_ms()
       U.release_cover()
       ST.save_track()
       S.err_msg = ''
@@ -362,24 +369,35 @@ function M.fetch_state(label, seq_override, silent)
       return
     end
 
+    local prev_uri = S.track.uri or ''
     local item = d.item
     local title, artist, img_url, dur = 'Nothing Playing', '', '', 0
+    local tid, turi, aid, aname, alid, alname = '', '', '', '', '', ''
     if type(item) == 'table' then
       title = tostring(item.name or 'Unknown Title')
+      tid = type(item.id) == 'string' and item.id or ''
+      turi = type(item.uri) == 'string' and item.uri or ''
       dur = math.floor(tonumber(item.duration_ms) or 0)
       if type(item.artists) == 'table' and #item.artists > 0 then
         local names = {}
         for _k, a in ipairs(item.artists) do
           if type(a) == 'table' and type(a.name) == 'string' and a.name ~= '' then
             names[#names + 1] = a.name
+            if aname == '' then
+              aname = a.name
+              aid = type(a.id) == 'string' and a.id or ''
+            end
           end
         end
         artist = table.concat(names, ', ')
         if type(item.album) == 'table' then
           img_url = M.pick_cover_url(item.album.images)
+          alid = type(item.album.id) == 'string' and item.album.id or ''
+          alname = type(item.album.name) == 'string' and item.album.name or ''
         end
       elseif type(item.show) == 'table' then
         artist = tostring(item.show.name or 'Podcast')
+        aname = artist
         img_url = M.pick_cover_url(item.images)
       end
       if artist == '' then artist = 'Unknown Artist' end
@@ -387,14 +405,21 @@ function M.fetch_state(label, seq_override, silent)
       artist = 'Start playback on a Spotify device'
     end
 
+    S.track.id = tid
+    S.track.uri = turi
     S.track.title = title
     S.track.artist = artist
+    S.track.artist_id = aid
+    S.track.artist_name = aname
+    S.track.album_id = alid
+    S.track.album_name = alname
     S.track.device = (type(d.device) == 'table' and type(d.device.name) == 'string') and d.device.name or ''
     S.track.device_id = (type(d.device) == 'table' and type(d.device.id) == 'string') and d.device.id or ''
     S.track.is_playing = (d.is_playing == true)
     S.track.cover_url = img_url
     S.track.progress_ms = math.floor(tonumber(d.progress_ms) or 0)
     S.track.duration_ms = dur
+    S.track_sync_ms = U.now_ms()
     S.track.shuffle_state = (d.shuffle_state == true)
     if d.repeat_state == 'off' or d.repeat_state == 'context' or d.repeat_state == 'track' then
       S.track.repeat_state = d.repeat_state
@@ -415,6 +440,12 @@ function M.fetch_state(label, seq_override, silent)
     S.track.updated_at = U.clock_label()
     S.err_msg = ''
     ST.save_track()
+
+    if S.track.uri ~= '' and S.track.uri ~= prev_uri and S.hooks.on_track_changed then
+      S.hooks.on_track_changed()
+    elseif S.hooks.on_lyrics_sync then
+      S.hooks.on_lyrics_sync()
+    end
 
     M.fetch_cover(seq, img_url, prev_snap)
   end)

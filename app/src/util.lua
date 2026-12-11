@@ -418,6 +418,128 @@ function M.cancel_theme_sync()
   end
 end
 
+function M.cancel_lyrics_timer()
+  if S.lyrics_timer then
+    local t = S.lyrics_timer
+    S.lyrics_timer = nil
+    pcall(function() t:cancel() end)
+  end
+end
+
+function M.cancel_toast_timer()
+  if S.toast_timer then
+    local t = S.toast_timer
+    S.toast_timer = nil
+    pcall(function() t:cancel() end)
+  end
+end
+
+function M.show_toast(msg, duration_ms)
+  M.cancel_toast_timer()
+  S.toast_msg = tostring(msg or '')
+  M.refresh_ui()
+  if S.toast_msg == '' then return end
+  local ok, t = pcall(function()
+    return ctx:after(duration_ms or 2200, function()
+      pcall(function()
+        S.toast_timer = nil
+        if not S.leaving and S.toast_msg ~= '' then
+          S.toast_msg = ''
+          M.refresh_ui()
+        end
+      end)
+    end)
+  end)
+  if ok and t then S.toast_timer = t end
+end
+
+function M.format_played_at(iso)
+  local s = tostring(iso or '')
+  local md, hm = s:match('^%d%d%d%d%-(%d%d%-%d%d)T(%d%d:%d%d)')
+  if md and hm then
+    return md .. ' ' .. hm
+  end
+  return ''
+end
+
+function M.parse_lrc(raw)
+  local out = {}
+  local src = tostring(raw or ''):gsub('\r\n', '\n'):gsub('\r', '\n')
+  for line in (src .. '\n'):gmatch('([^\n]*)\n') do
+    local tags = {}
+    local pos = 1
+    while true do
+      local s_idx, e_idx, m_str, sec_str, frac_str = line:find('^%s*%[(%d+):(%d%d)%.?(%d*)%]', pos)
+      if not s_idx then break end
+      local mins = tonumber(m_str) or 0
+      local secs = tonumber(sec_str) or 0
+      local fms = 0
+      if frac_str and #frac_str > 0 then
+        local flen = #frac_str
+        if flen == 1 then
+          fms = (tonumber(frac_str) or 0) * 100
+        elseif flen == 2 then
+          fms = (tonumber(frac_str) or 0) * 10
+        else
+          fms = tonumber(frac_str:sub(1, 3)) or 0
+        end
+      end
+      tags[#tags + 1] = mins * 60000 + secs * 1000 + fms
+      pos = e_idx + 1
+    end
+    if #tags > 0 then
+      local txt = M.trim_val(line:sub(pos))
+      if txt ~= '' then
+        for _k, t_ms in ipairs(tags) do
+          out[#out + 1] = { ms = t_ms, text = txt }
+        end
+      end
+    end
+  end
+  table.sort(out, function(a, b) return a.ms < b.ms end)
+  return out
+end
+
+function M.extract_track_item(item)
+  if type(item) ~= 'table' then return nil end
+  local uri = type(item.uri) == 'string' and item.uri or ''
+  local name = type(item.name) == 'string' and item.name or ''
+  if uri == '' and name == '' then return nil end
+  local artist_str = ''
+  local first_aid = ''
+  local first_aname = ''
+  if type(item.artists) == 'table' and #item.artists > 0 then
+    local names = {}
+    for _k, a in ipairs(item.artists) do
+      if type(a) == 'table' and type(a.name) == 'string' and a.name ~= '' then
+        names[#names + 1] = a.name
+        if first_aname == '' then
+          first_aname = a.name
+          first_aid = type(a.id) == 'string' and a.id or ''
+        end
+      end
+    end
+    artist_str = table.concat(names, ', ')
+  elseif type(item.show) == 'table' and type(item.show.name) == 'string' then
+    artist_str = item.show.name
+    first_aname = artist_str
+  end
+  if artist_str == '' then artist_str = 'Unknown Artist' end
+  local album_id = (type(item.album) == 'table' and type(item.album.id) == 'string') and item.album.id or ''
+  local album_name = (type(item.album) == 'table' and type(item.album.name) == 'string') and item.album.name or ''
+  return {
+    id = type(item.id) == 'string' and item.id or '',
+    uri = uri,
+    name = name ~= '' and name or 'Unknown Title',
+    artist = artist_str,
+    artist_id = first_aid,
+    artist_name = first_aname,
+    album_id = album_id,
+    album_name = album_name,
+    duration_ms = math.floor(tonumber(item.duration_ms) or 0),
+  }
+end
+
 function M.key_accepted(ev)
   local ph = ev.phase or ev.action or ev.state
   if ph == 'up' or ph == 'release' or ph == 'released' or ev.pressed == false or ev.down == false then

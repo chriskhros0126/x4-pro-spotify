@@ -35,7 +35,11 @@ SCOPES = (
     'user-modify-playback-state '
     'user-read-currently-playing '
     'playlist-read-private '
-    'playlist-read-collaborative'
+    'playlist-read-collaborative '
+    'playlist-modify-private '
+    'playlist-modify-public '
+    'user-read-recently-played '
+    'user-top-read'
 )
 AUTH_URL = 'https://accounts.spotify.com/authorize'
 TOKEN_URL = 'https://accounts.spotify.com/api/token'

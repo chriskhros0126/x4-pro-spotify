@@ -4,12 +4,20 @@ local U = require('util')
 local ST = require('storage')
 local SP = require('spotify')
 local A = require('actions')
+local BR = require('browse')
+local LY = require('lyrics')
 
 local screen_setup = require('screens.setup')
 local screen_player = require('screens.player')
 local screen_playlists = require('screens.playlists')
 local screen_devices = require('screens.devices')
 local screen_settings = require('screens.settings')
+local screen_hub = require('screens.hub')
+local screen_tracklist = require('screens.tracklist')
+local screen_search = require('screens.search')
+local screen_top = require('screens.top')
+local screen_artist = require('screens.artist')
+local screen_lyrics = require('screens.lyrics')
 
 function on_load(_c)
   pcall(function()
@@ -46,6 +54,18 @@ function on_draw(_c, g)
       screen_devices.draw(g, W, H, C)
     elseif S.screen == 'settings' then
       screen_settings.draw(g, W, H, C)
+    elseif S.screen == 'hub' then
+      screen_hub.draw(g, W, H, C)
+    elseif S.screen == 'tracklist' then
+      screen_tracklist.draw(g, W, H, C)
+    elseif S.screen == 'search' then
+      screen_search.draw(g, W, H, C)
+    elseif S.screen == 'top' then
+      screen_top.draw(g, W, H, C)
+    elseif S.screen == 'artist' then
+      screen_artist.draw(g, W, H, C)
+    elseif S.screen == 'lyrics' then
+      screen_lyrics.draw(g, W, H, C)
     else
       screen_player.draw(g, W, H, C)
     end
@@ -59,14 +79,33 @@ function on_draw(_c, g)
   end
 end
 
+local function step_active_list(d)
+  if S.screen == 'playlists' then
+    A.step_playlist_page(d)
+  elseif S.screen == 'devices' then
+    A.step_device_page(d)
+  elseif S.screen == 'tracklist' then
+    BR.step_list_page(d)
+  elseif S.screen == 'search' then
+    BR.step_search_page(d)
+  elseif S.screen == 'top' then
+    BR.step_top_page(d)
+  elseif S.screen == 'artist' then
+    BR.step_artist_page(d)
+  elseif S.screen == 'lyrics' then
+    LY.step_lyrics_page(d)
+  end
+end
+
 function on_input(_c, ev)
   local handled = true
   local ok, e = pcall(function()
     if type(ev) ~= 'table' then return end
     if ev.type == 'pointer' and ev.phase == 'up' then
-      if (S.screen == 'playlists' or S.screen == 'devices') and (ev.gesture == 'swipe_left' or ev.gesture == 'swipe_right') then
+      if S.screen ~= 'player' and S.screen ~= 'settings' and S.screen ~= 'hub'
+        and (ev.gesture == 'swipe_left' or ev.gesture == 'swipe_right') then
         local d = (ev.gesture == 'swipe_left') and 1 or -1
-        if S.screen == 'playlists' then A.step_playlist_page(d) else A.step_device_page(d) end
+        step_active_list(d)
         return
       end
       local x = tonumber(ev.x) or -1
@@ -86,6 +125,18 @@ function on_input(_c, ev)
             A.close_devices()
           elseif S.screen == 'settings' then
             A.close_settings()
+          elseif S.screen == 'hub' then
+            A.close_hub()
+          elseif S.screen == 'tracklist' then
+            BR.close_tracklist()
+          elseif S.screen == 'search' then
+            BR.close_search()
+          elseif S.screen == 'top' then
+            BR.close_top()
+          elseif S.screen == 'artist' then
+            BR.close_artist()
+          elseif S.screen == 'lyrics' then
+            LY.close_lyrics()
           else
             A.cleanup_resources()
             handled = false
@@ -96,10 +147,8 @@ function on_input(_c, ev)
         if d ~= 0 then
           if S.screen == 'player' then
             A.do_skip(d < 0 and 'prev' or 'next')
-          elseif S.screen == 'playlists' then
-            A.step_playlist_page(d)
-          elseif S.screen == 'devices' then
-            A.step_device_page(d)
+          else
+            step_active_list(d)
           end
         end
       end

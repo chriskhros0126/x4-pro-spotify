@@ -1,9 +1,10 @@
--- Settings screen: Font, Auto-Refresh, Album Covers, Cover Quality, and Tools.
+-- Settings screen: Font, Auto-Refresh, Album Covers, Cover Quality, Tools, and Wi-Fi Updater.
 local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
 local I = require('icons')
 local A = require('actions')
+local UPD = require('updater')
 
 local M = {}
 
@@ -11,6 +12,7 @@ function M.draw(g, W, H, C)
   S.clear_buttons()
   local fm = U.get_font('medium')
   local fs = U.get_font('small')
+  local s_lh = U.line_h(fs, 20)
 
   -- Header (0..62)
   I.draw_back_chevron(g, 42, 32, C)
@@ -58,16 +60,45 @@ function M.draw(g, W, H, C)
   I.draw_opt_btn(g, pad + w2 + gap, 460, w2, 50, '1-Bit Fast', not is_gray, C, function() A.set_cover_mode('bw') end)
   g:line(pad, 528, W - pad, 528, { line_width = 1, color = C.fg })
 
-  -- 5. Footer Tools (564..616) & status
-  I.draw_opt_btn(g, pad, 564, w2, 52, 'Clear Ghosting', false, C, function()
+  -- 5. Footer Tools (544..594)
+  I.draw_opt_btn(g, pad, 544, w2, 50, 'Clear Ghosting', false, C, function()
     S.settings_msg = 'Screen refreshed.'
     U.refresh_ui('full')
   end)
-  I.draw_opt_btn(g, pad + w2 + gap, 564, w2, 52, 'Reload Login', false, C, A.reload_login_from_settings)
+  I.draw_opt_btn(g, pad + w2 + gap, 544, w2, 50, 'Reload Login', false, C, A.reload_login_from_settings)
 
-  local info = S.settings_msg ~= '' and S.settings_msg or ('Spotify Remote v' .. C_CFG.VERSION)
-  local info_fit = U.fit_single_line(fs, info, W - 40)
-  U.draw_text(g, math.floor((W - U.text_w(fs, info_fit)) / 2), 750, info_fit, fs, C.fg, false)
+  -- 6. Wi-Fi Updater (606..658)
+  local upd = S.update
+  local upd_lbl, upd_sel, upd_fn = 'Check for Update', false, UPD.check_update
+  if upd.downloading then
+    upd_lbl = 'Downloading v' .. upd.latest_ver .. '...'
+    upd_fn = function() end
+  elseif upd.checking then
+    upd_lbl = 'Checking GitHub Releases...'
+    upd_fn = function() end
+  elseif upd.saved_path ~= '' then
+    upd_lbl = 'Open / Install Update'
+    upd_sel = true
+    upd_fn = UPD.try_open_downloaded
+  elseif upd.available then
+    upd_lbl = 'Download Update v' .. upd.latest_ver
+    upd_sel = true
+    upd_fn = UPD.download_update
+  end
+  I.draw_opt_btn(g, pad, 606, W - pad * 2, 52, upd_lbl, upd_sel, C, upd_fn)
+
+  -- Status feedback & version footer
+  if S.settings_msg ~= '' then
+    local lines = U.wrap_lines(S.settings_msg, fs, W - 44, 3)
+    local sy = 670
+    for _k, ln in ipairs(lines) do
+      U.draw_text(g, math.floor((W - U.text_w(fs, ln)) / 2), sy, ln, fs, C.fg, false)
+      sy = sy + s_lh + 4
+    end
+  end
+
+  local ver = 'Spotify Remote v' .. C_CFG.VERSION
+  U.draw_text(g, math.floor((W - U.text_w(fs, ver)) / 2), 758, ver, fs, C.fg, false)
 end
 
 return M

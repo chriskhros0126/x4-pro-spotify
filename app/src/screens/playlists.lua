@@ -1,9 +1,10 @@
--- Saved Playlists screen: header Reload, Search + X clear, 3 spacious cards, centered pagination.
+-- Saved Playlists screen: browse playlists (tap cover to play, text to view tracks) or pick_add mode.
 local C_CFG = require('config')
 local S = require('state')
 local U = require('util')
 local I = require('icons')
 local A = require('actions')
+local BR = require('browse')
 
 local M = {}
 
@@ -18,7 +19,8 @@ function M.draw(g, W, H, C)
   I.draw_back_chevron(g, 40, 34, C)
   S.add_button(14, 8, 68, 52, A.close_playlists)
 
-  local title = S.pl_total > 0 and ('Playlists (' .. tostring(S.pl_total) .. ')') or 'Playlists'
+  local is_pick = (S.pl_mode == 'pick_add')
+  local title = is_pick and 'Add to Playlist' or (S.pl_total > 0 and ('Playlists (' .. tostring(S.pl_total) .. ')') or 'Playlists')
   U.draw_text(g, math.floor((W - U.text_w(fm, title)) / 2), 22, title, fm, C.fg, true)
 
   I.draw_refresh_icon(g, W - 40, 34, C)
@@ -31,7 +33,7 @@ function M.draw(g, W, H, C)
   local sb_x, sb_y, sb_w, sb_h = 20, 68, W - 40, 44
   g:rect(sb_x, sb_y, sb_w, sb_h, { line_width = lw, radius = 10, color = C.fg })
   I.draw_search_icon(g, sb_x + 22, sb_y + 22, C)
-  local sb_txt = S.pl_query ~= '' and S.pl_query or 'Search playlists...'
+  local sb_txt = S.pl_query ~= '' and S.pl_query or (is_pick and 'Filter playlists to add...' or 'Search playlists...')
   local sb_fit = U.fit_single_line(fs, sb_txt, sb_w - 100)
   U.draw_text(g, sb_x + 44, sb_y + math.floor((sb_h - s_lh) / 2), sb_fit, fs, C.fg, false)
 
@@ -108,7 +110,7 @@ function M.draw(g, W, H, C)
       if dur_txt ~= '' then meta = meta .. '  |  ' .. dur_txt end
 
       if active then
-        local badge = 'PLAYING'
+        local badge = is_pick and 'ADD HERE' or 'PLAYING'
         local bw_pill = U.text_w(fs, badge) + 16
         g:rect(text_x, ry + 20, bw_pill, 24, { line_width = lw, radius = 6, color = C.fg })
         U.draw_text(g, text_x + 8, ry + 22, badge, fs, C.fg, true)
@@ -141,7 +143,12 @@ function M.draw(g, W, H, C)
         g:line(24, dy, W - 24, dy, { line_width = 1, color = C.fg })
       end
 
-      S.add_button(20, ry, W - 40, card_h, function() A.play_playlist(pl) end)
+      if is_pick then
+        S.add_button(20, ry, W - 40, card_h, function() BR.add_current_track_to_playlist(pl, false) end)
+      else
+        S.add_button(20, ry, 148, card_h, function() A.play_playlist(pl) end)
+        S.add_button(168, ry, W - 188, card_h, function() BR.open_playlist_tracks(pl, 'playlists') end)
+      end
     end
   end
 

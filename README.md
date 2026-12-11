@@ -14,18 +14,20 @@ An e-ink friendly **Spotify Remote** app for the **Xteink X4 Pro**. Control your
 
 ## Features
 
-- **Now Playing & Album Art**: Shows the current track title, artist, album cover (automatically adapting to Light and Dark mode), and playback progress. Tap the cover anytime to refresh.
-- **Playback Controls**: Shuffle, Previous, Play / Pause, Next, and Repeat (`off` / `context` / `track`).
-- **Volume Control**: Mute button, `-` / `+` buttons (`10%` steps), and a tappable 10-step volume bar.
-- **Device Selector**: Tap the top-center device pill to view your available Spotify Connect devices (PC, phone, speaker) and switch playback to any of them.
-- **Saved Playlists**: Browse your playlists (3 per page), search by name, description, or owner (with a quick clear button), see which playlist is currently playing, and tap any card to start playing it.
-- **Physical Side Keys**: Press the up/left key for Previous track or down/right key for Next track while on the player screen (or use them to turn pages in Playlists and Devices).
-- **Settings (`⚙`)**:
-  - **Font**: Switch between **Custom TTF** (supports Japanese/CJK text) and **System** font.
-  - **Auto-Refresh**: Choose `Off`, `5s`, `10s`, `15s`, or `30s`.
-  - **Album Covers**: Show or hide cover art to save battery and Wi-Fi data.
-  - **Cover Quality**: Switch between **4-Gray HQ** and **1-Bit Fast**.
-  - **Clear Ghosting & Reload Login**: Run a full screen refresh to clear ghosting, or import a fresh `spotify.txt` without restarting.
+- **Now Playing & Album Art**: Shows the current track title, artist, album cover (automatically adapting to Light and Dark mode), and a **seekable progress bar** — tap anywhere along the bar to jump to that timestamp, tap the title to open its album, or tap the artist to browse their releases and songs.
+- **Synced Lyrics (`lrclib.net`)**: Tap the Lyrics icon next to the title to view live timestamped lyrics that advance automatically, with manual page scrolling and plain-text fallback.
+- **Playback Controls & Volume**: Shuffle, Previous, Play / Pause, Next, Repeat, Mute, `-` / `+` buttons (`10%` steps), and a tappable 10-step volume bar.
+- **Explore Menu (`•••`)**:
+  - **Up Next (Queue)**: View what is queued next on Spotify and add songs from any list with **`+Q`**.
+  - **Search Spotify**: Search Tracks, Albums, Artists, or Playlists directly on your reader.
+  - **Add Track to Playlist**: Save the currently playing song to any of your playlists.
+  - **Recently Played**: Browse and replay your last 25 played tracks.
+  - **Top Charts**: Browse and play your Top Tracks and Top Artists (`4 Weeks`, `6 Months`, `All Time`).
+  - **Album & Artist Views**: Jump straight to the active track's album tracklist or artist page.
+- **Saved Playlists**: Tap a playlist cover to start playing it immediately, or tap its title/details to browse individual songs inside it.
+- **Device Selector**: Tap the top-center device pill to view your available Spotify Connect devices and transfer playback.
+- **Physical Side Keys**: Skip Previous / Next on the player screen, or turn pages in Playlists, Devices, Tracklists, Search, Top Charts, Artist pages, and Lyrics.
+- **Settings (`⚙`)**: Switch between **Custom TTF** (supports Japanese/CJK text) and **System** font, adjust auto-refresh (`Off`, `5s`–`30s`), show/hide covers, change cover quality (`4-Gray HQ` / `1-Bit Fast`), clear ghosting, reload login, or **Check for Update** over Wi-Fi to download new `.xtapp` releases from GitHub directly to your reader (`AppFiles/spotifyremote/`).
 
 ---
 
@@ -40,6 +42,8 @@ Grab the latest release files from the [**Releases**](https://github.com/chriskh
 ## Setup Guide
 
 ### Step 1: Create `spotify.txt`
+
+> *(Upgrading from v2.x? Re-run `SpotifyLogin.exe` or `get_spotify_token.py` once so your `spotify.txt` includes permissions for Recently Played, Top Charts, and Adding Tracks to Playlists.)*
 
 1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and sign in with your Spotify account.
 2. Click **Create app** (or open an existing app):

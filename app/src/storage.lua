@@ -141,8 +141,14 @@ function M.load_saved()
 
   local t = U.json_decode(U.storage_read('track.json'))
   if type(t) == 'table' then
+    if type(t.id) == 'string' then S.track.id = t.id end
+    if type(t.uri) == 'string' then S.track.uri = t.uri end
     if type(t.title) == 'string' and t.title ~= '' then S.track.title = t.title end
     if type(t.artist) == 'string' then S.track.artist = t.artist end
+    if type(t.artist_id) == 'string' then S.track.artist_id = t.artist_id end
+    if type(t.artist_name) == 'string' then S.track.artist_name = t.artist_name end
+    if type(t.album_id) == 'string' then S.track.album_id = t.album_id end
+    if type(t.album_name) == 'string' then S.track.album_name = t.album_name end
     if type(t.device) == 'string' then S.track.device = t.device end
     if type(t.device_id) == 'string' then S.track.device_id = t.device_id end
     if type(t.is_playing) == 'boolean' then S.track.is_playing = t.is_playing end

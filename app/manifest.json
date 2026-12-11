@@ -1,9 +1,9 @@
 {
   "app_id": "spotifyremote",
   "display_name": "Spotify Remote",
-  "version": "2.11.0",
+  "version": "3.0.0",
   "author": "personal",
-  "description": "Personal Spotify Remote over Wi-Fi: quiet partial-refresh pipeline, balanced top bar, 10-box segmented volume meter with circular mute, 3-card playlists with active highlight, device selector, and settings.",
+  "description": "Spotify Remote for Xteink X4 Pro: Now Playing with seek & synced lyrics (LRCLIB), playback queue, global search, album & artist browsing, playlists + add track, recently played, top charts, device selector, and settings.",
   "entry": "index.lua",
   "api": "2.33",
   "permissions": ["net"],
