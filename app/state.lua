@@ -140,6 +140,7 @@ local M = {
   err_msg = '',
   leaving = false,
   initial_sync_done = false,
+  first_draw_done = false,
 
   active_job = nil,
   poll_timer = nil,

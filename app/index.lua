@@ -1,4 +1,4 @@
--- XTOS Licorice lifecycle entrypoints (bundled into app/index.lua).
+-- XTOS Licorice / Gancao lifecycle entrypoints (native multi-file XTApp).
 local S = require('state')
 local U = require('util')
 local ST = require('storage')
@@ -23,6 +23,7 @@ function on_load(_c)
   pcall(function()
     S.leaving = false
     S.initial_sync_done = false
+    S.first_draw_done = false
     ST.load_saved()
     if ST.has_creds() then
       local ok = pcall(function()
@@ -42,6 +43,10 @@ end
 function on_draw(_c, g)
   if not g then return end
   local ok, e = pcall(function()
+    if not S.first_draw_done then
+      S.first_draw_done = true
+      U.extend_budget()
+    end
     local W, H = U.screen_size()
     local C = U.theme_palette()
     g:clear(0)

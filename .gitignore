@@ -1,7 +1,6 @@
 spotify.txt
 dist/
 tests/
-app/index.lua
 build/
 *.spec
 __pycache__/

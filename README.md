@@ -38,54 +38,38 @@ Grab the latest release files from the [**Releases**](https://github.com/chriskh
 
 ## Setup Guide
 
-### Step 1: Create `spotify.txt`
+### Option 1: Online Token Generator (Recommended — No Downloads Needed)
 
-> *(Upgrading from v2.x? Re-run `SpotifyLogin.exe` or `get_spotify_token.py` once so your `spotify.txt` includes permissions for Recently Played and Top Charts.)*
+Generate your `spotify.txt` directly in your browser on Windows, macOS, Linux, iOS, or Android:
+👉 **[https://chriskhros0126.github.io/x4-pro-spotify/](https://chriskhros0126.github.io/x4-pro-spotify/)**
 
-1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and sign in with your Spotify account.
-2. Click **Create app** (or open an existing app):
+1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), click **Create app**, and set:
    - **Redirect URI**:
      ```
-     http://127.0.0.1:8888/callback
+     https://chriskhros0126.github.io/x4-pro-spotify/
      ```
-     *(Important: Spotify blocks `localhost` here — use `127.0.0.1`.)*
-   - Under **Which API/SDKs are you planning to use?**, check **Web API** and save.
-3. Open your app's **Settings** and copy the **Client ID** and **Client Secret**.
-4. Double-click **`SpotifyLogin.exe`** from the Releases page (or run `python get_spotify_token.py`, or `python get_spotify_token.py --cli` for terminal mode).
-5. Paste your **Client ID** and **Client Secret**, click **Sign in with Spotify**, and approve access in your browser. It saves `spotify.txt` in the same folder.
-
-#### Manual `spotify.txt` format (optional)
-
-Copy `spotify.txt.example` to `spotify.txt` and fill in your values:
-
-```ini
-client_id = YOUR_SPOTIFY_CLIENT_ID
-client_secret = YOUR_SPOTIFY_CLIENT_SECRET
-refresh_token = YOUR_SPOTIFY_REFRESH_TOKEN
-```
-
-*(Spotify refresh tokens expire after **6 months**. If the app says `Login expired`, run `SpotifyLogin.exe` or `get_spotify_token.py` again — it automatically pre-fills your Client ID and Secret — and copy the new `spotify.txt` to your reader.)*
-
-### Step 2: Install on your Xteink X4 Pro
-
-#### A. Install the app
-1. Connect your X4 Pro to your computer in **USB mode**.
-2. Copy `spotifyremote.xtapp` to the **root** of your X4 Pro's MicroSD card.
-3. Safely eject and disconnect USB.
-4. On the X4 Pro, open **All Files** and switch the file filter to **All** *(Books, Images, and Other hide `.xtapp` files)*.
-5. Tap `spotifyremote.xtapp` and choose **Install**.
-6. If **Ink App** is not visible in the side drawer (`≡`) yet, go to **Settings → About** and tap **Model** **10 times** quickly (under 2 seconds between taps) to unlock it.
-
-#### B. Add your `spotify.txt` credentials
-1. Reconnect your X4 Pro in **USB mode**.
-2. Copy `spotify.txt` into:
+   - Check **Web API** and click **Save**.
+2. Copy your app's **Client ID** *(no Client Secret needed — uses OAuth 2.0 PKCE directly in your browser)*.
+3. Paste your **Client ID** on the [Token Generator website](https://chriskhros0126.github.io/x4-pro-spotify/), click **Sign in with Spotify**, and click **Download `spotify.txt`**.
+4. Copy `spotify.txt` to your X4 Pro at:
    ```
    AppFiles/spotifyremote/spotify.txt
    ```
-   *(Create the `AppFiles` and `spotifyremote` folders if they do not exist yet.)*
-3. Safely eject/disconnect USB and connect your X4 Pro to **Wi-Fi**.
-4. Open the side drawer (`≡`) → **Ink App** → **Spotify Remote**, then tap **Refresh**.
-   - The app imports your credentials securely and deletes `AppFiles/spotifyremote/spotify.txt` automatically.
+   *(via USB mode or phone/Wi-Fi file transfer; create the `AppFiles` and `spotifyremote` folders if they do not exist yet)*.
+5. Connect your X4 Pro to **Wi-Fi**, open **Spotify Remote**, and tap **Refresh**.
+   - The app imports your credentials securely into private storage and deletes `AppFiles/spotifyremote/spotify.txt` automatically.
+
+### Option 2: Offline Windows / Python Helper (`SpotifyLogin.exe`)
+
+If you prefer generating `spotify.txt` locally:
+1. Add `http://127.0.0.1:8888/callback` as a Redirect URI in your Spotify Developer App *(Spotify blocks `localhost`; `127.0.0.1` is required)*.
+2. Double-click **`SpotifyLogin.exe`** from [Releases](https://github.com/chriskhros0126/x4-pro-spotify/releases) (or run `python get_spotify_token.py`, or `python get_spotify_token.py --cli`).
+3. Paste your **Client ID** and **Client Secret**, sign in, and copy the generated `spotify.txt` to `AppFiles/spotifyremote/spotify.txt`.
+
+### Installing the App on your Xteink X4 Pro
+
+- **From Xteink Ink App Store**: Install **Spotify Remote** directly from the store.
+- **Manual `.xtapp` install**: Download `spotifyremote.xtapp` from [Releases](https://github.com/chriskhros0126/x4-pro-spotify/releases), copy it to the root of your X4 Pro SD card, open **All Files** (switch filter to **All**), and tap `spotifyremote.xtapp` → **Install**. *(If **Ink App** is hidden in the side drawer `≡`, go to **Settings → About** and tap **Model** 10 times quickly.)*
 
 ---
 

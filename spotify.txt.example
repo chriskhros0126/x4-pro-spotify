@@ -1,3 +1,5 @@
+# Generated via https://chriskhros0126.github.io/x4-pro-spotify/ (PKCE — no client_secret needed)
 client_id = YOUR_SPOTIFY_CLIENT_ID
-client_secret = YOUR_SPOTIFY_CLIENT_SECRET
 refresh_token = YOUR_SPOTIFY_REFRESH_TOKEN
+# Optional: only needed if generated with the offline SpotifyLogin.exe / get_spotify_token.py helper
+# client_secret = YOUR_SPOTIFY_CLIENT_SECRET

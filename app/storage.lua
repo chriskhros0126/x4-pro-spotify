@@ -36,16 +36,16 @@ end
 function M.has_creds()
   return type(S.creds) == 'table'
     and type(S.creds.client_id) == 'string' and S.creds.client_id ~= ''
-    and type(S.creds.client_secret) == 'string' and S.creds.client_secret ~= ''
     and type(S.creds.refresh_token) == 'string' and S.creds.refresh_token ~= ''
 end
 
 function M.apply_creds_table(kv, source_name)
   local cid = U.sanitize_cred_val(kv.client_id or '')
-  local csec = U.sanitize_cred_val(kv.client_secret or '')
+  local raw_csec = kv.client_secret or ''
+  local csec = (U.trim_val(raw_csec) ~= '') and U.sanitize_cred_val(raw_csec) or ''
   local rtok = U.sanitize_cred_val(kv.refresh_token or '')
-  if cid == '' or csec == '' or rtok == '' then
-    return false, source_name .. ' has invalid or missing client_id, client_secret, or refresh_token.'
+  if cid == '' or rtok == '' or (U.trim_val(raw_csec) ~= '' and csec == '') then
+    return false, source_name .. ' has invalid or missing client_id or refresh_token.'
   end
   S.creds = {
     client_id = cid,

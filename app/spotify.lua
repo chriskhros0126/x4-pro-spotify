@@ -121,23 +121,29 @@ function M.ensure_token(seq, force_refresh, on_ok)
     return
   end
 
-  local ok_b64, basic = pcall(function()
-    return ctx.base64:encode(S.creds.client_id .. ':' .. S.creds.client_secret)
-  end)
-  if not ok_b64 or type(basic) ~= 'string' or basic == '' then
-    M.finish_busy('Base64 encode failed', true)
-    return
+  local hdrs = {
+    ['Content-Type'] = 'application/x-www-form-urlencoded',
+    ['Accept'] = 'application/json',
+  }
+  local body = 'grant_type=refresh_token&refresh_token=' .. U.urlenc(S.creds.refresh_token)
+  if type(S.creds.client_secret) == 'string' and S.creds.client_secret ~= '' then
+    local ok_b64, basic = pcall(function()
+      return ctx.base64:encode(S.creds.client_id .. ':' .. S.creds.client_secret)
+    end)
+    if not ok_b64 or type(basic) ~= 'string' or basic == '' then
+      M.finish_busy('Base64 encode failed', true)
+      return
+    end
+    hdrs['Authorization'] = 'Basic ' .. basic
+  else
+    -- PKCE flow (no client_secret): pass client_id in form body
+    body = body .. '&client_id=' .. U.urlenc(S.creds.client_id)
   end
 
-  local body = 'grant_type=refresh_token&refresh_token=' .. U.urlenc(S.creds.refresh_token)
   M.net_send(seq, {
     url = C_CFG.ACCOUNTS_URL,
     method = 'POST',
-    headers = {
-      ['Authorization'] = 'Basic ' .. basic,
-      ['Content-Type'] = 'application/x-www-form-urlencoded',
-      ['Accept'] = 'application/json',
-    },
+    headers = hdrs,
     body = body,
   }, function(resp)
     if not resp or not resp.ok then

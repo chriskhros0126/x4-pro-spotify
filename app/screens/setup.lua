@@ -27,10 +27,10 @@ function M.draw(g, W, H, C)
   y = y + m_lh + 16
 
   local steps = {
-    '1. Run get_spotify_token.py on your computer to sign in and create spotify.txt.',
-    '2. Connect this X4 Pro in USB mode and copy spotify.txt into:',
+    '1. Visit https://chriskhros0126.github.io/x4-pro-spotify/ to sign in and download spotify.txt.',
+    '2. Copy spotify.txt to your X4 Pro at:',
     '   ' .. U.files_dir() .. '/spotify.txt',
-    '3. Disconnect USB, turn Wi-Fi on, and tap Refresh below.',
+    '3. Turn Wi-Fi on and tap Refresh below.',
   }
   for _k, st in ipairs(steps) do
     local lines = U.wrap_lines(st, fs, inner_w)
