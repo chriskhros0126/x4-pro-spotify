@@ -143,7 +143,7 @@
       padding: 9px 16px;
     }
     .premium-ribbon-inner {
-      max-width: 1020px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -166,7 +166,7 @@
 
     /* Main Container */
     .wrap {
-      max-width: 1020px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 20px 20px 80px;
     }
@@ -541,7 +541,7 @@
       font-size: 0.96rem;
     }
 
-    /* Progress Stepper */
+    /* Progress Stepper (Interactive Tabs) */
     .stepper {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -549,20 +549,30 @@
       margin-bottom: 22px;
     }
     .st-item {
-      padding: 11px 12px;
+      appearance: none;
+      text-align: left;
+      font-family: var(--font-sans);
+      padding: 11px 13px;
       border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
+      border: 1.5px solid var(--color-border);
       background: var(--color-card-alt);
-      font-size: 0.82rem;
+      font-size: 0.83rem;
+      font-weight: 500;
       color: var(--color-muted);
-      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.12s ease;
+    }
+    .st-item:hover {
+      border-color: var(--color-border-strong);
+      background: var(--color-surface-hover);
+      color: var(--color-ink);
     }
     .st-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -573,11 +583,6 @@
       display: none;
       color: var(--color-accent);
     }
-    .st-item.active {
-      border-color: var(--color-accent);
-      background: var(--color-bg-elevated);
-      color: var(--color-ink);
-    }
     .st-item.done {
       border-color: var(--color-ok-border);
       background: var(--color-ok-bg);
@@ -585,6 +590,157 @@
     }
     .st-item.done .st-head { color: var(--color-ok); }
     .st-item.done .st-check { display: inline-flex; }
+    .st-item.viewing {
+      border-color: var(--color-accent);
+      background: var(--color-bg-elevated);
+      color: var(--color-ink);
+      box-shadow: 0 0 0 2px var(--color-accent-soft);
+    }
+    .st-item.viewing .st-head { color: var(--color-accent); }
+
+    /* 2-Column Generator + Synced Tutorial Layout */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .gen-actions {
+      min-width: 0;
+    }
+    .field-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .field-header-row label {
+      margin-bottom: 0;
+    }
+    .mini-ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+    .mini-ext-link:hover {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      opacity: 1;
+    }
+
+    /* Right Column Tutorial Panel */
+    .guide-panel {
+      background: var(--color-bg-elevated);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .guide-panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .guide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-accent);
+    }
+    .guide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--color-muted);
+    }
+    .guide-pane {
+      display: none;
+    }
+    .guide-pane.active {
+      display: block;
+    }
+    .guide-pane h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .guide-pane p,
+    .guide-pane ol,
+    .guide-pane ul {
+      margin: 0 0 10px;
+      font-size: 0.91rem;
+      color: var(--color-muted);
+      line-height: 1.58;
+    }
+    .guide-pane ol,
+    .guide-pane ul {
+      padding-left: 20px;
+    }
+    .guide-pane li {
+      margin-bottom: 7px;
+    }
+    .guide-pane li strong,
+    .guide-pane p strong {
+      color: var(--color-ink);
+    }
+    .guide-tip {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: var(--color-card-alt);
+      font-size: 0.85rem;
+      color: var(--color-muted);
+    }
+    .guide-tip strong {
+      color: var(--color-ink);
+    }
+    .guide-tip-warn {
+      border-color: var(--color-warn-border);
+      background: var(--color-warn-bg);
+      color: var(--color-warn-ink);
+    }
+    .guide-tip-warn strong {
+      color: var(--color-warn-accent);
+    }
+    html[data-theme="light"] .guide-tip-warn strong {
+      color: #92400e;
+    }
+    .guide-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--color-border);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+    }
 
     /* Forms */
     .field { margin-bottom: 18px; }
@@ -986,6 +1142,9 @@
       flex-wrap: wrap;
     }
 
+    @media (max-width: 880px) {
+      .gen-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 780px) {
       .hero { grid-template-columns: 1fr; gap: 24px; }
       .device-stage { display: none; }
@@ -1042,8 +1201,7 @@
       </a>
 
       <nav class="nav-actions" aria-label="Primary navigation">
-        <a class="nav-link" href="#generator">Token Generator</a>
-        <a class="nav-link" href="#tutorial">Setup Guide</a>
+        <a class="nav-link" href="#generator">Setup &amp; Token</a>
         <a class="nav-link" href="#features">Features</a>
         <a class="nav-link" href="#faq">FAQ</a>
         <a class="nav-link" href="https://github.com/chriskhros0126/x4-pro-spotify" target="_blank" rel="noopener">
@@ -1098,9 +1256,9 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
               </svg>
-              Generate spotify.txt
+              Start Setup &amp; Generate spotify.txt
             </a>
-            <a class="btn" href="#tutorial">Read 4-Step Guide</a>
+            <a class="btn" href="#faq">Troubleshooting &amp; FAQ</a>
           </div>
 
           <div class="hero-meta">
@@ -1193,28 +1351,26 @@
         </div>
       </section>
 
-      <!-- Token Generator Card -->
+      <!-- Token Generator + Synced Tutorial 2-Column Workspace -->
       <section class="card card-featured" id="generator" aria-labelledby="gen-heading">
         <div class="card-header">
-          <h2 id="gen-heading">Generate your <code class="inline">spotify.txt</code></h2>
+          <h2 id="gen-heading">Set up &amp; generate your <code class="inline">spotify.txt</code></h2>
           <p class="lead">
-            Add the Redirect URI below to your app in the
-            <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a>,
-            paste your <strong>Client ID</strong>, confirm your Premium account, and sign in.
+            Follow the actions on the left while the step-by-step tutorial on the right updates automatically. Click any step tab to switch guides at any time.
           </p>
         </div>
 
-        <div class="stepper" aria-label="Setup progress">
-          <div class="st-item active" id="st1">
+        <div class="stepper" role="tablist" aria-label="Setup steps">
+          <button class="st-item viewing" id="st1" type="button" role="tab" aria-selected="true" aria-controls="guidePane1" data-step="0">
             <div class="st-head">
               <span>Step 1</span>
               <span class="st-check" aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
             </div>
-            Copy Redirect URI
-          </div>
-          <div class="st-item" id="st2">
+            Create App &amp; Copy URI
+          </button>
+          <button class="st-item" id="st2" type="button" role="tab" aria-selected="false" aria-controls="guidePane2" data-step="1">
             <div class="st-head">
               <span>Step 2</span>
               <span class="st-check" aria-hidden="true">
@@ -1222,8 +1378,8 @@
               </span>
             </div>
             Paste Client ID
-          </div>
-          <div class="st-item" id="st3">
+          </button>
+          <button class="st-item" id="st3" type="button" role="tab" aria-selected="false" aria-controls="guidePane3" data-step="2">
             <div class="st-head">
               <span>Step 3</span>
               <span class="st-check" aria-hidden="true">
@@ -1231,8 +1387,8 @@
               </span>
             </div>
             Sign in &amp; Download
-          </div>
-          <div class="st-item" id="st4">
+          </button>
+          <button class="st-item" id="st4" type="button" role="tab" aria-selected="false" aria-controls="guidePane4" data-step="3">
             <div class="st-head">
               <span>Step 4</span>
               <span class="st-check" aria-hidden="true">
@@ -1240,142 +1396,168 @@
               </span>
             </div>
             Copy to X4 Pro
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="redirectUri">1. Exact Redirect URI (paste into Spotify Dashboard)</label>
-          <div class="input-row">
-            <input id="redirectUri" type="text" readonly aria-describedby="redirectHint">
-            <button class="btn" id="copyRedirectBtn" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-              </svg>
-              <span>Copy URI</span>
-            </button>
-          </div>
-          <span id="redirectHint" class="hint">Must match character-for-character, including <code class="inline">https://</code> and the trailing <code class="inline">/</code>.</span>
-        </div>
-
-        <div class="field">
-          <label for="clientId">2. Your Spotify App Client ID</label>
-          <div class="input-row">
-            <input id="clientId" type="text" placeholder="Paste your 32-character Client ID" autocomplete="off" spellcheck="false" aria-describedby="clientIdHint">
-          </div>
-          <span id="clientIdHint" class="hint">Found in Spotify Developer Dashboard &rarr; Your App &rarr; Settings &rarr; Client ID. You do <strong>not</strong> need the Client Secret.</span>
-        </div>
-
-        <label class="premium-confirm" id="premiumConfirmBox" for="premiumConfirm">
-          <input id="premiumConfirm" type="checkbox">
-          <span class="premium-confirm-text">
-            <strong>I confirm I have a Spotify Premium account.</strong>
-            I understand that Spotify Free accounts cannot control playback, volume, or devices via Spotify's Web API.
-          </span>
-        </label>
-
-        <div class="btn-group" style="margin-top: 0;">
-          <button class="btn btn-spotify" id="signInBtn" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-              <polyline points="10 17 15 12 10 7"/>
-              <line x1="15" y1="12" x2="3" y2="12"/>
-            </svg>
-            Sign in with Spotify Premium
           </button>
         </div>
 
-        <div id="statusAlert" class="alert" role="alert" aria-live="polite" tabindex="-1"></div>
+        <div class="gen-grid">
+          <!-- Left Column: Interactive Actions -->
+          <div class="gen-actions">
+            <div class="field">
+              <div class="field-header-row">
+                <label for="redirectUri">1. Create Spotify App &amp; Copy Redirect URI</label>
+                <a class="mini-ext-link" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">
+                  Open Spotify Dashboard
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                  </svg>
+                </a>
+              </div>
+              <div class="input-row">
+                <input id="redirectUri" type="text" readonly aria-describedby="redirectHint">
+                <button class="btn" id="copyRedirectBtn" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                  </svg>
+                  <span>Copy URI</span>
+                </button>
+              </div>
+              <span id="redirectHint" class="hint">Create a free app in Spotify Dashboard and paste this exact URL (including <code class="inline">https://</code> and trailing <code class="inline">/</code>) into Redirect URIs.</span>
+            </div>
 
-        <div id="resultBox" class="result-box" aria-live="polite">
-          <h3>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-            Your <code class="inline">spotify.txt</code> is ready!
-          </h3>
-          <p>Download the file below and place it at <code class="inline">AppFiles/spotifyremote/spotify.txt</code> on your X4 Pro, then tap <strong>Refresh</strong> in the app.</p>
-          <pre id="filePreview" class="code-block"></pre>
-          <div class="btn-group">
-            <button class="btn btn-spotify" id="downloadBtn" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              Download spotify.txt
-            </button>
-            <button class="btn" id="copyFileBtn" type="button">Copy contents</button>
-            <button class="btn" id="toggleRevealBtn" type="button">Show token</button>
-            <button class="btn btn-ghost" id="clearBtn" type="button">Clear session</button>
+            <div class="field">
+              <label for="clientId">2. Paste Your Spotify App Client ID</label>
+              <div class="input-row">
+                <input id="clientId" type="text" placeholder="Paste your 32-character Client ID" autocomplete="off" spellcheck="false" aria-describedby="clientIdHint">
+              </div>
+              <span id="clientIdHint" class="hint">Found in Spotify Developer Dashboard &rarr; Your App &rarr; Settings &rarr; Client ID. You do <strong>not</strong> need the Client Secret.</span>
+            </div>
+
+            <label class="premium-confirm" id="premiumConfirmBox" for="premiumConfirm">
+              <input id="premiumConfirm" type="checkbox">
+              <span class="premium-confirm-text">
+                <strong>I confirm I have a Spotify Premium account.</strong>
+                I understand that Spotify Free accounts cannot control playback, volume, or devices via Spotify's Web API.
+              </span>
+            </label>
+
+            <div class="btn-group" style="margin-top: 0;">
+              <button class="btn btn-spotify" id="signInBtn" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                  <polyline points="10 17 15 12 10 7"/>
+                  <line x1="15" y1="12" x2="3" y2="12"/>
+                </svg>
+                Sign in with Spotify Premium
+              </button>
+            </div>
+
+            <div id="statusAlert" class="alert" role="alert" aria-live="polite" tabindex="-1"></div>
+
+            <div id="resultBox" class="result-box" aria-live="polite">
+              <h3>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                Your <code class="inline">spotify.txt</code> is ready!
+              </h3>
+              <p>Download the file below and place it at <code class="inline">AppFiles/spotifyremote/spotify.txt</code> on your X4 Pro, then tap <strong>Refresh</strong> in the app.</p>
+              <pre id="filePreview" class="code-block"></pre>
+              <div class="btn-group">
+                <button class="btn btn-spotify" id="downloadBtn" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  Download spotify.txt
+                </button>
+                <button class="btn" id="copyFileBtn" type="button">Copy contents</button>
+                <button class="btn" id="toggleRevealBtn" type="button">Show token</button>
+                <button class="btn btn-ghost" id="clearBtn" type="button">Clear session</button>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <!-- Full Setup Tutorial -->
-      <section class="card" id="tutorial" aria-labelledby="tut-heading">
-        <div class="card-header">
-          <h2 id="tut-heading">Step-by-Step Setup Tutorial</h2>
-          <p class="lead">Complete these 4 steps once. After importing, your X4 Pro automatically refreshes access tokens in the background.</p>
-        </div>
+          <!-- Right Column: Corresponding Step Tutorial Panel -->
+          <aside class="guide-panel" id="tutorial" aria-label="Step-by-step tutorial">
+            <div class="guide-panel-top">
+              <span class="guide-kicker">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                Step Guide
+              </span>
+              <span class="guide-counter" id="guideCounter">Step 1 of 4</span>
+            </div>
 
-        <div class="steps">
-          <div class="step">
-            <div class="step-num">01</div>
-            <div>
-              <h3>Create a Spotify Developer App (~1 minute)</h3>
+            <div class="guide-pane active" id="guidePane1" role="tabpanel" aria-labelledby="st1">
+              <h3>1. Create a Spotify Developer App (~1 min)</h3>
               <ol>
+                <li>Click <strong>Copy URI</strong> on the left so the exact Redirect URI is on your clipboard.</li>
                 <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a> and sign in with your <strong>Spotify Premium</strong> account.</li>
                 <li>Click <strong>Create app</strong>.</li>
                 <li>Enter any <strong>App name</strong> (e.g. <code class="inline">X4 Pro Spotify</code>) and <strong>App description</strong>.</li>
-                <li>In <strong>Redirect URIs</strong>, paste the exact URL from box #1 above (use <em>Copy URI</em>) and click <strong>Add</strong>.</li>
+                <li>In <strong>Redirect URIs</strong>, paste the copied URL and click <strong>Add</strong>.</li>
                 <li>Under <strong>Which API/SDKs are you planning to use?</strong>, tick <strong>Web API</strong>.</li>
                 <li>Accept Spotify's Developer Terms and click <strong>Save</strong>.</li>
-                <li>Open <strong>Settings</strong> and copy your <strong>Client ID</strong> (you do not need the Client Secret).</li>
               </ol>
+              <div class="guide-tip guide-tip-warn">
+                <strong>Reminder:</strong> Sign in with your <strong>Spotify Premium</strong> account — Free accounts cannot control playback via Spotify's API.
+              </div>
             </div>
-          </div>
 
-          <div class="step">
-            <div class="step-num">02</div>
-            <div>
-              <h3>Generate &amp; download <code class="inline">spotify.txt</code></h3>
+            <div class="guide-pane" id="guidePane2" role="tabpanel" aria-labelledby="st2">
+              <h3>2. Copy &amp; paste your Client ID</h3>
               <ol>
-                <li>Paste your <strong>Client ID</strong> into box #2 above, tick the <strong>Spotify Premium</strong> confirmation, and click <strong>Sign in with Spotify Premium</strong>.</li>
-                <li>Approve the permissions on Spotify's login screen (read-only library/history + playback control; never modifies your playlists or liked songs).</li>
+                <li>Inside your newly created app on the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a>, click <strong>Settings</strong> (top right).</li>
+                <li>Under <strong>Basic Information</strong>, copy your 32-character <strong>Client ID</strong>.</li>
+                <li>Paste it into field <strong>#2</strong> on the left.</li>
+              </ol>
+              <div class="guide-tip">
+                <strong>No Client Secret needed:</strong> This page uses browser-only <strong>OAuth 2.0 PKCE (S256)</strong>, so you can safely ignore the Client Secret field in Spotify Dashboard.
+              </div>
+            </div>
+
+            <div class="guide-pane" id="guidePane3" role="tabpanel" aria-labelledby="st3">
+              <h3>3. Sign in &amp; download <code class="inline">spotify.txt</code></h3>
+              <ol>
+                <li>Tick the <strong>Spotify Premium</strong> confirmation checkbox on the left.</li>
+                <li>Click <strong>Sign in with Spotify Premium</strong>.</li>
+                <li>Approve the permissions on Spotify's login screen (read-only library/history + playback control; never edits your playlists or liked songs).</li>
                 <li>You will be redirected back here automatically &mdash; click <strong>Download spotify.txt</strong>.</li>
               </ol>
+              <div class="guide-tip">
+                <strong>Private by design:</strong> Token exchange happens directly between your browser and <code class="inline">accounts.spotify.com</code> with no middleman server.
+              </div>
             </div>
-          </div>
 
-          <div class="step">
-            <div class="step-num">03</div>
-            <div>
-              <h3>Copy <code class="inline">spotify.txt</code> to your Xteink X4 Pro</h3>
+            <div class="guide-pane" id="guidePane4" role="tabpanel" aria-labelledby="st4">
+              <h3>4. Copy to Xteink X4 Pro &amp; tap Refresh</h3>
               <ul>
-                <li><strong>USB Mode (PC/Mac):</strong> Connect your X4 Pro via USB, open its MicroSD card, and copy <code class="inline">spotify.txt</code> to the exact path below (create the folders if needed), then safely eject.</li>
-                <li><strong>Phone / Wi-Fi Transfer:</strong> If you generated the file on your phone, transfer <code class="inline">spotify.txt</code> into <code class="inline">AppFiles/spotifyremote/</code>.</li>
+                <li><strong>USB Mode (PC/Mac):</strong> Connect your X4 Pro via USB, open its MicroSD card, copy <code class="inline">spotify.txt</code> to the path below (create folders if needed), then safely eject.</li>
+                <li><strong>Phone / Wi-Fi Transfer:</strong> Send <code class="inline">spotify.txt</code> into <code class="inline">AppFiles/spotifyremote/</code>.</li>
               </ul>
               <pre class="tree-block">X4 Pro SD Card/
 └── AppFiles/
     └── spotifyremote/
-        └── spotify.txt   &lt;-- place file here</pre>
-            </div>
-          </div>
-
-          <div class="step">
-            <div class="step-num">04</div>
-            <div>
-              <h3>Open Spotify Remote &amp; tap Refresh</h3>
-              <ol>
-                <li>Ensure your X4 Pro is connected to <strong>Wi-Fi</strong>.</li>
-                <li>Launch <strong>Spotify Remote</strong> on your X4 Pro and tap <strong>Refresh</strong>.</li>
-                <li>The app securely imports your token into private storage and automatically deletes <code class="inline">AppFiles/spotifyremote/spotify.txt</code>.</li>
-                <li>Start Spotify on your phone, computer, or speaker &mdash; your X4 Pro is now in sync.</li>
+        └── spotify.txt   &lt;-- place here</pre>
+              <ol style="margin-top: 10px;">
+                <li>Connect your X4 Pro to <strong>Wi-Fi</strong> and open <strong>Spotify Remote</strong>.</li>
+                <li>Tap <strong>Refresh</strong> &mdash; the app imports your token into private storage and auto-deletes <code class="inline">spotify.txt</code>.</li>
+                <li>Start Spotify on your phone, PC, or speaker &mdash; your X4 Pro is ready!</li>
               </ol>
             </div>
-          </div>
+
+            <div class="guide-nav">
+              <button class="btn btn-sm btn-ghost" id="guidePrevBtn" type="button" disabled>&larr; Previous</button>
+              <button class="btn btn-sm" id="guideNextBtn" type="button">Next step &rarr;</button>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -1542,11 +1724,22 @@
         document.getElementById('st3'),
         document.getElementById('st4')
       ];
+      var guidePanes = [
+        document.getElementById('guidePane1'),
+        document.getElementById('guidePane2'),
+        document.getElementById('guidePane3'),
+        document.getElementById('guidePane4')
+      ];
+      var guideCounter = document.getElementById('guideCounter');
+      var guidePrevBtn = document.getElementById('guidePrevBtn');
+      var guideNextBtn = document.getElementById('guideNextBtn');
 
       var generatedCreds = null;
       var revealToken = false;
       var copiedUri = false;
       var downloadedFile = false;
+      var activeGuideStep = 0;
+      var completedStepsCount = 0;
 
       /* Theme handling (defaults to OLED Dark per design system) */
       function applyTheme(theme) {
@@ -1573,19 +1766,53 @@
         applyTheme(current === 'dark' ? 'light' : 'dark');
       });
 
-      function setStepper(activeIdx) {
+      function renderStepperAndGuide() {
         for (var i = 0; i < stepEls.length; i++) {
-          stepEls[i].className = 'st-item' + (i < activeIdx ? ' done' : (i === activeIdx ? ' active' : ''));
+          var isDone = i < completedStepsCount;
+          var isViewing = i === activeGuideStep;
+          var cls = 'st-item' + (isDone ? ' done' : '') + (isViewing ? ' viewing' : '');
+          stepEls[i].className = cls;
+          stepEls[i].setAttribute('aria-selected', isViewing ? 'true' : 'false');
+          if (guidePanes[i]) {
+            guidePanes[i].className = 'guide-pane' + (isViewing ? ' active' : '');
+          }
+        }
+        if (guideCounter) {
+          guideCounter.textContent = 'Step ' + (activeGuideStep + 1) + ' of ' + stepEls.length;
+        }
+        if (guidePrevBtn) {
+          guidePrevBtn.disabled = activeGuideStep <= 0;
+        }
+        if (guideNextBtn) {
+          guideNextBtn.disabled = activeGuideStep >= stepEls.length - 1;
         }
       }
 
-      function updateProgress() {
-        if (downloadedFile) { setStepper(3); return; }
-        if (generatedCreds) { setStepper(2); return; }
-        var cid = sanitizeVal(clientIdInput.value);
-        if (cid.length >= 20) { setStepper(2); return; }
-        if (copiedUri) { setStepper(1); return; }
-        setStepper(0);
+      function selectGuideStep(idx) {
+        activeGuideStep = Math.max(0, Math.min(stepEls.length - 1, idx));
+        renderStepperAndGuide();
+      }
+
+      function updateProgress(autoSelectStep) {
+        var nextDone = 0;
+        if (downloadedFile) {
+          nextDone = 3;
+        } else if (generatedCreds) {
+          nextDone = 2;
+        } else {
+          var cid = sanitizeVal(clientIdInput.value);
+          if (cid.length >= 20) {
+            nextDone = 2;
+          } else if (copiedUri) {
+            nextDone = 1;
+          }
+        }
+        var progressed = nextDone > completedStepsCount;
+        completedStepsCount = nextDone;
+        if (autoSelectStep || progressed) {
+          activeGuideStep = Math.min(stepEls.length - 1, nextDone);
+        }
+        renderStepperAndGuide();
       }
 
       function getRedirectUri() {
@@ -1854,11 +2081,34 @@
       copyRedirectBtn.addEventListener('click', async function () {
         if (await copyText(redirectInput.value, copyRedirectBtn, 'Copied!')) {
           copiedUri = true;
-          updateProgress();
+          updateProgress(true);
         }
       });
+      for (var s = 0; s < stepEls.length; s++) {
+        (function (idx) {
+          stepEls[idx].addEventListener('click', function () {
+            selectGuideStep(idx);
+          });
+        })(s);
+      }
+      if (guidePrevBtn) {
+        guidePrevBtn.addEventListener('click', function () {
+          selectGuideStep(activeGuideStep - 1);
+        });
+      }
+      if (guideNextBtn) {
+        guideNextBtn.addEventListener('click', function () {
+          selectGuideStep(activeGuideStep + 1);
+        });
+      }
+      clientIdInput.addEventListener('focus', function () {
+        if (!generatedCreds) selectGuideStep(1);
+      });
       clientIdInput.addEventListener('input', validateClientIdLive);
-      premiumConfirm.addEventListener('change', updatePremiumBoxStyle);
+      premiumConfirm.addEventListener('change', function () {
+        updatePremiumBoxStyle();
+        if (premiumConfirm.checked && !generatedCreds) selectGuideStep(2);
+      });
       signInBtn.addEventListener('click', startLogin);
       clientIdInput.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') startLogin();
@@ -1882,6 +2132,8 @@
         sessionStorage.removeItem(STORAGE_KEYS.state);
         clientIdInput.value = '';
         premiumConfirm.checked = false;
+        completedStepsCount = 0;
+        activeGuideStep = 0;
         updatePremiumBoxStyle();
         validateClientIdLive();
         renderResult();
