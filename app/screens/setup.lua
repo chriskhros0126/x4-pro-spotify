@@ -24,23 +24,32 @@ function M.draw(g, W, H, C)
   local inner_w = card_w - 40
 
   U.draw_text(g, card_x + 20, y, 'Spotify Setup Needed', fm, C.fg, true)
-  y = y + m_lh + 16
+  y = y + m_lh + 14
+
+  -- Important prerequisite callout box
+  local bx, bw, bh = card_x + 16, card_w - 32, 74
+  g:rect(bx, y, bw, bh, { line_width = 2, radius = 10, color = C.fg })
+  g:rect(bx + 2, y + 6, 6, bh - 12, { fill = true, radius = 3, color = C.fg })
+  U.draw_text(g, bx + 18, y + 12, U.fit_single_line(fs, 'IMPORTANT: Spotify Premium Required', bw - 28), fs, C.fg, true)
+  U.draw_text(g, bx + 18, y + 40, U.fit_single_line(fs, 'Required for remote playback control.', bw - 28), fs, C.fg, false)
+  y = y + bh + 18
 
   local steps = {
-    '1. Visit https://chriskhros0126.github.io/x4-pro-spotify/ to sign in and download spotify.txt.',
-    '2. Copy spotify.txt to your X4 Pro at:',
-    '   ' .. U.files_dir() .. '/spotify.txt',
-    '3. Turn Wi-Fi on and tap Refresh below.',
+    { text = '1. Open this link on your phone or PC:', bold = false },
+    { text = '   chriskhros0126.github.io/x4-pro-spotify', bold = true },
+    { text = '2. Sign in, download spotify.txt, and copy to:', bold = false },
+    { text = '   ' .. U.files_dir() .. '/spotify.txt', bold = true },
+    { text = '3. Turn Wi-Fi on and tap Refresh below.', bold = false },
   }
   for _k, st in ipairs(steps) do
-    local lines = U.wrap_lines(st, fs, inner_w)
+    local lines = U.wrap_lines(st.text, fs, inner_w)
     for _j, ln in ipairs(lines) do
       if y + s_lh < card_y + card_h - 48 then
-        U.draw_text(g, card_x + 20, y, ln, fs, C.fg, false)
+        U.draw_text(g, card_x + 20, y, ln, fs, C.fg, st.bold)
         y = y + s_lh + 4
       end
     end
-    y = y + 8
+    y = y + (st.bold and 10 or 4)
   end
 
   if S.err_msg ~= '' then
