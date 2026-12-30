@@ -1,223 +1,389 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spotify Remote for Xteink X4 Pro — Token Generator &amp; Setup Guide</title>
-  <meta name="description" content="Generate your spotify.txt token in your browser (OAuth 2.0 PKCE, no Client Secret needed) and set up Spotify Remote on the Xteink X4 Pro.">
+  <meta name="description" content="Generate your spotify.txt token in your browser (OAuth 2.0 PKCE, no Client Secret needed) and set up Spotify Remote on the Xteink X4 Pro. Spotify Premium required.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f4f3ee;
-      --surface: #ffffff;
-      --surface-alt: #ecebe4;
-      --ink: #141412;
-      --muted: #57574f;
-      --border: #d4d2c7;
-      --border-strong: #141412;
-      --accent: #1db954;
-      --accent-dark: #14843b;
-      --accent-soft: #e9f9ef;
-      --warn-bg: #fff8e6;
-      --warn-border: #d99b00;
-      --warn-ink: #6e4a00;
-      --danger: #b42318;
-      --danger-bg: #fef3f2;
-      --ok-bg: #ecfdf3;
-      --ok-ink: #067647;
-      --shadow: 0 8px 28px rgba(20, 20, 18, 0.06);
-      --radius: 16px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      /* Dark OLED Design System (ui-ux-pro-max) */
+      --color-bg: #0b1120;
+      --color-bg-elevated: #0f172a;
+      --color-card: #151f32;
+      --color-card-alt: #1b263b;
+      --color-surface-hover: #22304a;
+      --color-ink: #f8fafc;
+      --color-muted: #94a3b8;
+      --color-border: #2c3b55;
+      --color-border-strong: #475569;
+
+      /* Accent / Spotify Run Green */
+      --color-accent: #22c55e;
+      --color-accent-hover: #16a34a;
+      --color-on-accent: #052e16;
+      --color-accent-soft: rgba(34, 197, 94, 0.12);
+      --color-accent-border: rgba(34, 197, 94, 0.45);
+
+      /* High-Contrast Premium Warning (Amber) */
+      --color-warn-bg: #261b08;
+      --color-warn-surface: #332208;
+      --color-warn-border: #f59e0b;
+      --color-warn-ink: #fef3c7;
+      --color-warn-accent: #fbbf24;
+
+      /* Status */
+      --color-danger: #f87171;
+      --color-danger-bg: rgba(239, 68, 68, 0.14);
+      --color-danger-border: rgba(248, 113, 113, 0.55);
+      --color-ok: #4ade80;
+      --color-ok-bg: rgba(34, 197, 94, 0.12);
+      --color-ok-border: rgba(74, 222, 128, 0.45);
+
+      --color-ring: #f8fafc;
+      --color-code-bg: #070c17;
+      --shadow-card: 0 18px 40px rgba(2, 6, 23, 0.45);
+      --shadow-glow: 0 0 0 1px rgba(34, 197, 94, 0.18), 0 12px 32px rgba(2, 6, 23, 0.5);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #121210;
-        --surface: #1b1b18;
-        --surface-alt: #242420;
-        --ink: #f3f2ec;
-        --muted: #a6a59c;
-        --border: #34342e;
-        --border-strong: #e8e7df;
-        --accent: #1ed760;
-        --accent-dark: #1db954;
-        --accent-soft: #112a1a;
-        --warn-bg: #2a210c;
-        --warn-border: #d99b00;
-        --warn-ink: #ffd470;
-        --danger: #ff8a80;
-        --danger-bg: #2d1414;
-        --ok-bg: #0f291a;
-        --ok-ink: #6ee7a0;
-        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      }
+    html[data-theme="light"] {
+      --color-bg: #f4f5f7;
+      --color-bg-elevated: #ffffff;
+      --color-card: #ffffff;
+      --color-card-alt: #f1f5f9;
+      --color-surface-hover: #e2e8f0;
+      --color-ink: #0f172a;
+      --color-muted: #475569;
+      --color-border: #cbd5e1;
+      --color-border-strong: #64748b;
+
+      --color-accent: #16a34a;
+      --color-accent-hover: #15803d;
+      --color-on-accent: #ffffff;
+      --color-accent-soft: #dcfce7;
+      --color-accent-border: #16a34a;
+
+      --color-warn-bg: #fffbeb;
+      --color-warn-surface: #fef3c7;
+      --color-warn-border: #d97706;
+      --color-warn-ink: #78350f;
+      --color-warn-accent: #b45309;
+
+      --color-danger: #b91c1c;
+      --color-danger-bg: #fef2f2;
+      --color-danger-border: #dc2626;
+      --color-ok: #15803d;
+      --color-ok-bg: #f0fdf4;
+      --color-ok-border: #16a34a;
+
+      --color-ring: #0f172a;
+      --color-code-bg: #0f172a;
+      --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --shadow-glow: 0 0 0 1px rgba(22, 163, 74, 0.25), 0 12px 28px rgba(15, 23, 42, 0.08);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      background: var(--color-bg);
+      color: var(--color-ink);
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
-    a:hover { color: var(--accent-dark); }
+    a {
+      color: var(--color-accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.18s ease, opacity 0.18s ease;
+    }
+    a:hover { opacity: 0.85; }
 
-    .wrap {
-      max-width: 920px;
+    :focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 100;
+      padding: 10px 16px;
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 16px; }
+
+    /* Top Sticky Notice Bar */
+    .premium-ribbon {
+      background: var(--color-warn-surface);
+      border-bottom: 1px solid var(--color-warn-border);
+      color: var(--color-warn-ink);
+      font-size: 0.875rem;
+      padding: 9px 16px;
+    }
+    .premium-ribbon-inner {
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 24px 18px 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      flex-wrap: wrap;
+    }
+    .premium-ribbon svg {
+      flex-shrink: 0;
+      color: var(--color-warn-accent);
+    }
+    .premium-ribbon strong {
+      color: var(--color-warn-accent);
+      font-weight: 700;
+    }
+    html[data-theme="light"] .premium-ribbon strong {
+      color: #92400e;
     }
 
-    /* Top Nav */
+    /* Main Container */
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 20px 80px;
+    }
+
+    /* Top Navigation */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 18px;
-      border-bottom: 2px solid var(--border-strong);
-      margin-bottom: 26px;
+      gap: 14px;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: 32px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
       text-decoration: none;
-      color: var(--ink);
+      color: var(--color-ink);
     }
+    .brand:hover { opacity: 1; }
     .logo {
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: var(--ink);
-      color: var(--bg);
+      background: var(--color-accent-soft);
+      border: 1.5px solid var(--color-accent-border);
+      color: var(--color-accent);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
     .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
+      font-size: 1.125rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.15;
     }
     .brand-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--color-muted);
     }
-    .nav-links {
+
+    .nav-actions {
       display: flex;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .chip-link {
+    .nav-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 13px;
-      border: 1.5px solid var(--border-strong);
+      min-height: 40px;
+      padding: 6px 13px;
       border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-ink);
       text-decoration: none;
-      font-size: 0.86rem;
-      background: var(--surface);
-      transition: background 0.15s, color 0.15s;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
-    .chip-link:hover {
-      background: var(--ink);
-      color: var(--bg);
+    .nav-link:hover {
+      background: var(--color-surface-hover);
+      border-color: var(--color-border-strong);
+      opacity: 1;
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-ink);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .theme-btn:hover {
+      background: var(--color-surface-hover);
+      border-color: var(--color-border-strong);
     }
 
     /* Hero */
     .hero {
       display: grid;
       grid-template-columns: 1.35fr 0.65fr;
-      gap: 24px;
+      gap: 32px;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-    }
-    .hero h1 {
-      margin: 0 0 10px;
-      font-size: 2rem;
-      line-height: 1.14;
-      letter-spacing: -0.03em;
-    }
-    .hero p {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 1rem;
-    }
-    .hero-pills {
+    .hero-badges {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 16px;
     }
-    .pill {
-      font-size: 0.82rem;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
       font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .badge-pkce {
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      color: var(--color-accent);
+    }
+    .badge-premium {
+      background: var(--color-warn-bg);
+      border: 1px solid var(--color-warn-border);
+      color: var(--color-warn-accent);
+    }
+    html[data-theme="light"] .badge-premium {
+      color: #92400e;
+    }
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    .hero-desc {
+      margin: 0 0 22px;
+      color: var(--color-muted);
+      font-size: 1.03rem;
+      max-width: 58ch;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--color-muted);
+    }
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta svg {
+      color: var(--color-accent);
+      flex-shrink: 0;
     }
 
-    /* E-ink X4 Pro Mockup */
+    /* E-ink X4 Pro Hardware Mockup */
+    .device-stage {
+      display: flex;
+      justify-content: center;
+    }
     .device-mock {
-      width: 196px;
-      margin: 0 auto;
-      padding: 12px 11px 16px;
-      border-radius: 22px;
-      background: #1b1b19;
-      border: 2px solid #3c3c36;
-      box-shadow: var(--shadow);
+      width: 224px;
+      padding: 13px 12px 18px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, #273247 0%, #111827 100%);
+      border: 1.5px solid #475569;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+    .device-side-keys {
+      position: absolute;
+      right: -4px;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .device-side-keys i {
+      display: block;
+      width: 3px;
+      height: 28px;
+      border-radius: 0 3px 3px 0;
+      background: #64748b;
     }
     .device-screen {
-      background: #f5f4ef;
-      color: #141412;
-      border-radius: 10px;
-      padding: 10px;
-      font-family: var(--sans);
-      border: 1px solid #cfcdc3;
+      background: #f4f3ee;
+      color: #121210;
+      border-radius: 12px;
+      padding: 11px;
+      border: 1px solid #cbd5e1;
+      font-family: var(--font-sans);
     }
     .mock-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 9px;
-      font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
+      color: #121210;
     }
     .mock-pill {
-      border: 1px solid #141412;
+      border: 1.25px solid #121210;
       border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 8px;
+      padding: 1px 8px;
+      font-size: 9px;
+      font-weight: 700;
+      font-family: var(--font-mono);
     }
     .mock-art {
       width: 100%;
@@ -227,391 +393,639 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 14px;
-      margin-bottom: 8px;
+      gap: 4px;
+      padding: 16px;
+      margin-bottom: 9px;
     }
     .mock-art span {
-      width: 4px;
-      background: #f5f4ef;
+      width: 5px;
+      background: #f4f3ee;
       border-radius: 2px;
     }
-    .mock-title { font-size: 11px; font-weight: 800; line-height: 1.2; }
-    .mock-artist { font-size: 9px; color: #555; margin-bottom: 6px; }
+    .mock-title { font-size: 12px; font-weight: 700; line-height: 1.2; }
+    .mock-artist { font-size: 10px; color: #52524c; margin-bottom: 7px; }
     .mock-bar {
-      height: 3px;
-      background: #d0cec4;
+      height: 4px;
+      background: #d4d3cb;
       border-radius: 2px;
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
-    .mock-bar i { display: block; width: 58%; height: 100%; background: #141412; }
+    .mock-bar i { display: block; width: 62%; height: 100%; background: #121210; }
     .mock-ctrls {
       display: flex;
-      justify-content: space-around;
+      justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      font-weight: 800;
+      padding: 0 2px;
+      color: #121210;
     }
     .mock-play {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: #141412;
-      color: #f5f4ef;
+      background: #121210;
+      color: #f4f3ee;
       display: grid;
       place-items: center;
-      font-size: 9px;
     }
 
-    /* Prerequisites Banner */
-    .prereq-banner {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 15px 18px;
-      border-radius: var(--radius);
-      border: 2px solid var(--warn-border);
-      background: var(--warn-bg);
-      color: var(--warn-ink);
-      margin-bottom: 24px;
-      font-size: 0.93rem;
+    /* Prominent Spotify Premium Callout Card */
+    .premium-callout {
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--color-warn-border);
+      background: linear-gradient(135deg, var(--color-warn-bg) 0%, var(--color-card) 100%);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: start;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.1);
     }
-    .prereq-icon {
-      font-size: 1.25rem;
-      line-height: 1;
+    .premium-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1.5px solid var(--color-warn-border);
+      color: var(--color-warn-accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    html[data-theme="light"] .premium-icon-box {
+      color: #b45309;
+    }
+    .premium-callout h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--color-warn-accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    html[data-theme="light"] .premium-callout h2 {
+      color: #92400e;
+    }
+    .req-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--color-warn-border);
+      color: #1c1917;
+    }
+    .premium-callout p {
+      margin: 0 0 12px;
+      color: var(--color-ink);
+      font-size: 0.95rem;
+    }
+    .prereq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .prereq-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.875rem;
+      color: var(--color-ink);
+    }
+    html[data-theme="light"] .prereq-item {
+      background: rgba(255, 255, 255, 0.82);
+    }
+    .prereq-item svg {
+      color: var(--color-warn-accent);
       flex-shrink: 0;
       margin-top: 2px;
     }
-    .prereq-banner strong { color: var(--ink); }
-    .prereq-banner ul {
-      margin: 6px 0 0;
-      padding-left: 18px;
+    html[data-theme="light"] .prereq-item svg {
+      color: #b45309;
     }
-    .prereq-banner li { margin-bottom: 3px; }
+
+    /* Section Cards */
+    .card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-featured {
+      border: 1.5px solid var(--color-accent-border);
+      box-shadow: var(--shadow-glow);
+    }
+    .card-header {
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .card .lead {
+      margin: 0;
+      color: var(--color-muted);
+      font-size: 0.96rem;
+    }
 
     /* Progress Stepper */
     .stepper {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 22px;
     }
     .st-item {
-      padding: 10px 10px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-alt);
-      font-size: 0.8rem;
-      color: var(--muted);
-      transition: all 0.15s;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-card-alt);
+      font-size: 0.82rem;
+      color: var(--color-muted);
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
     }
-    .st-item b {
-      display: block;
-      font-size: 0.86rem;
-      color: var(--ink);
-      margin-bottom: 2px;
+    .st-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-ink);
+      margin-bottom: 3px;
+    }
+    .st-check {
+      display: none;
+      color: var(--color-accent);
     }
     .st-item.active {
-      border-color: var(--border-strong);
-      background: var(--surface);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      border-color: var(--color-accent);
+      background: var(--color-bg-elevated);
+      color: var(--color-ink);
     }
     .st-item.done {
-      border-color: var(--accent-dark);
-      background: var(--accent-soft);
-      color: var(--ok-ink);
+      border-color: var(--color-ok-border);
+      background: var(--color-ok-bg);
+      color: var(--color-ok);
     }
-    .st-item.done b { color: var(--ok-ink); }
+    .st-item.done .st-head { color: var(--color-ok); }
+    .st-item.done .st-check { display: inline-flex; }
 
-    /* Cards */
-    .card {
-      background: var(--surface);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 24px;
-      box-shadow: var(--shadow);
-    }
-    .card.subtle {
-      border: 1.5px solid var(--border);
-      box-shadow: none;
-    }
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 1.28rem;
-      letter-spacing: -0.015em;
-    }
-    .card .lead {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    /* Form controls */
-    .field { margin-bottom: 16px; }
+    /* Forms */
+    .field { margin-bottom: 18px; }
     .field label {
       display: block;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 7px;
+      color: var(--color-ink);
     }
     .field .hint {
       display: block;
-      margin-top: 5px;
+      margin-top: 6px;
       font-size: 0.84rem;
-      color: var(--muted);
+      color: var(--color-muted);
     }
-    .hint.warn { color: var(--danger); font-weight: 600; }
+    .field .hint.warn {
+      color: var(--color-danger);
+      font-weight: 600;
+    }
+    .field .hint.ok {
+      color: var(--color-ok);
+      font-weight: 600;
+    }
     .input-row {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     input[type="text"] {
-      flex: 1 1 260px;
+      flex: 1 1 280px;
       width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border-strong);
-      border-radius: 10px;
-      font-size: 0.94rem;
-      font-family: var(--mono);
-      background: var(--surface);
-      color: var(--ink);
+      min-height: 46px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-family: var(--font-mono);
+      background: var(--color-bg-elevated);
+      color: var(--color-ink);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     input[readonly] {
-      background: var(--surface-alt);
+      background: var(--color-card-alt);
+      color: var(--color-ink);
     }
     input[type="text"]:focus {
-      outline: 3px solid rgba(29, 185, 84, 0.3);
-      border-color: var(--accent-dark);
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-soft);
+    }
+    input[type="text"].invalid {
+      border-color: var(--color-danger);
+      box-shadow: 0 0 0 3px var(--color-danger-bg);
     }
 
+    /* Premium Confirm Checkbox */
+    .premium-confirm {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--color-warn-border);
+      background: var(--color-warn-bg);
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .premium-confirm:hover {
+      background: var(--color-warn-surface);
+    }
+    .premium-confirm.checked {
+      border-color: var(--color-ok-border);
+      background: var(--color-ok-bg);
+    }
+    .premium-confirm.error {
+      border-color: var(--color-danger);
+      box-shadow: 0 0 0 3px var(--color-danger-bg);
+    }
+    .premium-confirm input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: var(--color-accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .premium-confirm-text {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--color-ink);
+    }
+    .premium-confirm-text strong {
+      color: var(--color-warn-accent);
+    }
+    .premium-confirm.checked .premium-confirm-text strong {
+      color: var(--color-ok);
+    }
+    html[data-theme="light"] .premium-confirm-text strong {
+      color: #92400e;
+    }
+    html[data-theme="light"] .premium-confirm.checked .premium-confirm-text strong {
+      color: #15803d;
+    }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-strong);
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--color-border-strong);
+      font-family: var(--font-sans);
       font-size: 0.93rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
-      background: var(--surface);
-      color: var(--ink);
-      transition: transform 0.05s, background 0.15s, opacity 0.15s;
+      background: var(--color-card-alt);
+      color: var(--color-ink);
+      text-decoration: none;
       white-space: nowrap;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease, opacity 0.18s ease;
     }
-    .btn:active { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
+    .btn:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+      border-color: var(--color-ink);
+      opacity: 1;
     }
-    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+
     .btn-spotify {
-      background: var(--accent);
-      color: #072110;
-      border-color: #0f6d31;
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      border-color: var(--color-accent);
+      font-weight: 700;
     }
-    .btn-spotify:hover:not(:disabled) { background: #1ed760; }
+    .btn-spotify:hover:not(:disabled) {
+      background: var(--color-accent-hover);
+      border-color: var(--color-accent-hover);
+      color: #ffffff;
+    }
+
     .btn-ghost {
-      border-color: var(--border);
-      color: var(--muted);
+      background: transparent;
+      border-color: var(--color-border);
+      color: var(--color-muted);
     }
     .btn-ghost:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      color: var(--ink);
+      color: var(--color-ink);
+      border-color: var(--color-border-strong);
+      background: var(--color-card-alt);
     }
+
     .btn-group {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     /* Alerts & Output */
     .alert {
       display: none;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.91rem;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
       margin-top: 14px;
       border: 1.5px solid transparent;
     }
-    .alert.show { display: block; }
+    .alert.show { display: flex; align-items: flex-start; gap: 10px; }
     .alert.err {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: var(--danger);
+      background: var(--color-danger-bg);
+      color: var(--color-danger);
+      border-color: var(--color-danger-border);
     }
     .alert.ok {
-      background: var(--ok-bg);
-      color: var(--ok-ink);
-      border-color: var(--accent-dark);
+      background: var(--color-ok-bg);
+      color: var(--color-ok);
+      border-color: var(--color-ok-border);
     }
     .alert.info {
-      background: var(--surface-alt);
-      color: var(--ink);
-      border-color: var(--border);
+      background: var(--color-card-alt);
+      color: var(--color-ink);
+      border-color: var(--color-border-strong);
     }
 
     .result-box {
       display: none;
-      margin-top: 18px;
-      padding: 18px;
-      border-radius: 12px;
-      border: 2px solid var(--accent-dark);
-      background: var(--ok-bg);
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--color-ok-border);
+      background: var(--color-ok-bg);
     }
     .result-box.show { display: block; }
     .result-box h3 {
       margin: 0 0 6px;
-      font-size: 1.06rem;
-      color: var(--ok-ink);
+      font-size: 1.08rem;
+      color: var(--color-ok);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .result-box p {
-      margin: 0 0 12px;
-      font-size: 0.9rem;
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      color: var(--color-ink);
     }
     pre.code-block {
       margin: 0;
-      padding: 13px 15px;
-      border-radius: 10px;
-      background: #141412;
-      color: #f4f3ee;
-      font-family: var(--mono);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--color-code-bg);
+      color: #f8fafc;
+      border: 1px solid var(--color-border);
+      font-family: var(--font-mono);
       font-size: 0.85rem;
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-all;
     }
     .tree-block {
-      margin: 10px 0 0;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      font-family: var(--mono);
+      margin: 12px 0 0;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--color-code-bg);
+      color: #e2e8f0;
+      border: 1px solid var(--color-border);
+      font-family: var(--font-mono);
       font-size: 0.84rem;
-      line-height: 1.5;
+      line-height: 1.55;
       overflow-x: auto;
     }
 
-    /* Steps tutorial */
+    /* Tutorial Steps */
     .steps {
       display: grid;
       gap: 14px;
     }
     .step {
       display: grid;
-      grid-template-columns: 36px 1fr;
-      gap: 14px;
-      padding: 18px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-alt);
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-card-alt);
     }
     .step-num {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--ink);
-      color: var(--bg);
-      font-weight: 800;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--color-accent-soft);
+      border: 1.5px solid var(--color-accent-border);
+      color: var(--color-accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
       display: grid;
       place-items: center;
-      font-size: 0.96rem;
+      font-size: 1rem;
       flex-shrink: 0;
     }
     .step h3 {
-      margin: 2px 0 8px;
-      font-size: 1.04rem;
+      margin: 2px 0 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
     }
     .step p, .step ul, .step ol {
       margin: 0 0 8px;
-      font-size: 0.93rem;
+      font-size: 0.94rem;
+      color: var(--color-ink);
     }
     .step ul, .step ol { padding-left: 20px; }
-    .step li { margin-bottom: 5px; }
+    .step li { margin-bottom: 6px; }
     .step p:last-child, .step ul:last-child, .step ol:last-child { margin-bottom: 0; }
 
     code.inline {
-      font-family: var(--mono);
-      font-size: 0.85em;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      color: var(--color-ink);
+      padding: 2px 7px;
       border-radius: 6px;
-      word-break: break-all;
+      word-break: break-word;
     }
 
     /* Feature Grid */
     .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
     .feat {
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-alt);
+      padding: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-card-alt);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .feat:hover {
+      border-color: var(--color-border-strong);
+      transform: translateY(-2px);
+    }
+    .feat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      color: var(--color-accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
     }
     .feat h3 {
-      margin: 0 0 4px;
-      font-size: 0.96rem;
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
     }
     .feat p {
       margin: 0;
-      font-size: 0.87rem;
-      color: var(--muted);
+      font-size: 0.88rem;
+      color: var(--color-muted);
+      line-height: 1.5;
     }
 
-    /* FAQ */
+    /* FAQ Accordion */
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
     details {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      margin-bottom: 10px;
-      background: var(--surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-card-alt);
+      overflow: hidden;
+      transition: border-color 0.18s ease;
     }
-    details:last-child { margin-bottom: 0; }
+    details[open] {
+      border-color: var(--color-border-strong);
+    }
+    details.faq-highlight {
+      border-color: var(--color-warn-border);
+      background: var(--color-warn-bg);
+    }
     summary {
-      font-weight: 700;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      font-weight: 600;
+      font-size: 0.96rem;
       cursor: pointer;
-      font-size: 0.95rem;
+      min-height: 48px;
     }
-    details p {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 0.92rem;
+    summary::-webkit-details-marker { display: none; }
+    summary svg {
+      flex-shrink: 0;
+      color: var(--color-muted);
+      transition: transform 0.2s ease;
     }
+    details[open] summary svg {
+      transform: rotate(180deg);
+    }
+    .faq-body {
+      padding: 0 18px 16px;
+      color: var(--color-muted);
+      font-size: 0.93rem;
+      line-height: 1.6;
+    }
+    details.faq-highlight .faq-body {
+      color: var(--color-ink);
+    }
+    .faq-body p { margin: 0; }
 
+    /* Footer */
     footer {
-      margin-top: 28px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.86rem;
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--color-muted);
+      font-size: 0.875rem;
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 720px) {
-      .hero { grid-template-columns: 1fr; }
-      .hero h1 { font-size: 1.65rem; }
-      .device-mock { display: none; }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; gap: 24px; }
+      .device-stage { display: none; }
       .stepper { grid-template-columns: repeat(2, 1fr); }
+      .premium-callout { grid-template-columns: 1fr; gap: 12px; }
     }
-    @media (max-width: 520px) {
-      .card { padding: 16px; }
-      .step { grid-template-columns: 1fr; gap: 8px; }
+    @media (max-width: 540px) {
+      .wrap { padding: 16px 14px 64px; }
+      .card { padding: 18px; }
+      .step { grid-template-columns: 1fr; gap: 10px; padding: 16px; }
+      .btn { width: 100%; }
+      .input-row .btn { width: auto; flex: 1 1 180px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#generator">Skip to Token Generator</a>
+
+  <!-- Top Unmissable Spotify Premium Notice Bar -->
+  <div class="premium-ribbon" role="note" aria-label="Spotify Premium requirement">
+    <div class="premium-ribbon-inner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span><strong>Spotify Premium Required:</strong> Spotify's Web API blocks remote playback controls on Free accounts. A paid Spotify Premium plan is strictly required for this app to work.</span>
+    </div>
+  </div>
+
   <div class="wrap">
-    <nav class="topbar" aria-label="Primary navigation">
+    <!-- Top Navigation -->
+    <header class="topbar">
       <a class="brand" href="#generator">
         <div class="logo" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -623,256 +1037,464 @@
         </div>
         <div>
           <div class="brand-title">Spotify Remote</div>
-          <div class="brand-sub">for Xteink X4 Pro</div>
+          <div class="brand-sub">Xteink X4 Pro Companion</div>
         </div>
       </a>
-      <div class="nav-links">
-        <a class="chip-link" href="#generator">Token Generator</a>
-        <a class="chip-link" href="#tutorial">Tutorial</a>
-        <a class="chip-link" href="#features">Features</a>
-        <a class="chip-link" href="#faq">FAQ</a>
-        <a class="chip-link" href="https://github.com/chriskhros0126/x4-pro-spotify" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </nav>
 
-    <!-- Hero -->
-    <section class="hero">
-      <div>
-        <div class="hero-badge"><span class="dot"></span> 100% Browser-Based OAuth 2.0 PKCE</div>
-        <h1>Connect Spotify to your Xteink X4 Pro in 2 minutes</h1>
-        <p>
-          Generate your <code class="inline">spotify.txt</code> directly in your browser on any phone or computer.
-          No installs, no backend server, and no Client Secret required.
-        </p>
-        <div class="hero-pills">
-          <span class="pill">Zero Server / Private</span>
-          <span class="pill">Client ID Only (PKCE)</span>
-          <span class="pill">Desktop &amp; Mobile</span>
-        </div>
-      </div>
+      <nav class="nav-actions" aria-label="Primary navigation">
+        <a class="nav-link" href="#generator">Token Generator</a>
+        <a class="nav-link" href="#tutorial">Setup Guide</a>
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="nav-link" href="https://github.com/chriskhros0126/x4-pro-spotify" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+            <path d="M9 18c-4.51 2-5-2-7-2"/>
+          </svg>
+          GitHub
+        </a>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle light/dark theme">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
 
-      <div class="device-mock" aria-hidden="true">
-        <div class="device-screen">
-          <div class="mock-top">
-            <span>⌂</span>
-            <span class="mock-pill">X4 Pro</span>
-            <span>⌕</span>
+    <main>
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="hero-heading">
+        <div>
+          <div class="hero-badges">
+            <span class="badge badge-pkce">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Browser-Only OAuth 2.0 PKCE
+            </span>
+            <span class="badge badge-premium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              Spotify Premium Only
+            </span>
           </div>
-          <div class="mock-art">
-            <span style="height:26%"></span>
-            <span style="height:56%"></span>
-            <span style="height:40%"></span>
-            <span style="height:78%"></span>
-            <span style="height:48%"></span>
-            <span style="height:90%"></span>
-            <span style="height:62%"></span>
-            <span style="height:35%"></span>
-            <span style="height:70%"></span>
-            <span style="height:44%"></span>
+
+          <h1 id="hero-heading">Connect Spotify to your Xteink X4 Pro in 2 minutes</h1>
+          <p class="hero-desc">
+            Generate your <code class="inline">spotify.txt</code> credential file directly in your browser on desktop or mobile.
+            Zero installs, zero backend servers, and no Client Secret required.
+          </p>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-spotify" href="#generator">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+              </svg>
+              Generate spotify.txt
+            </a>
+            <a class="btn" href="#tutorial">Read 4-Step Guide</a>
           </div>
-          <div class="mock-title">Now Playing</div>
-          <div class="mock-artist">Synced Lyrics • E-Ink</div>
-          <div class="mock-bar"><i></i></div>
-          <div class="mock-ctrls">
-            <span>⇄</span>
-            <span>«</span>
-            <span class="mock-play">▶</span>
-            <span>»</span>
-            <span>↻</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Important Prerequisites Banner -->
-    <div class="prereq-banner" role="note">
-      <div class="prereq-icon" aria-hidden="true">⚠</div>
-      <div>
-        <strong>Important Prerequisites Before You Start:</strong>
-        <ul>
-          <li><strong>Spotify Premium account is required</strong> — Spotify's Web API blocks remote playback control (Play/Pause, Skip, Seek, Volume, Device switching) on free accounts.</li>
-          <li><strong>Xteink X4 Pro on stock XTOS Licorice / Gancao firmware</strong> with an active <strong>Wi-Fi</strong> connection.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Token Generator Card -->
-    <section class="card" id="generator">
-      <h2>Generate your <code class="inline">spotify.txt</code></h2>
-      <p class="lead">
-        Add the Redirect URI below to your app on the
-        <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a>,
-        then paste your <strong>Client ID</strong> and click Sign in.
-      </p>
-
-      <div class="stepper" aria-label="Setup progress">
-        <div class="st-item active" id="st1"><b>Step 1</b>Copy Redirect URI</div>
-        <div class="st-item" id="st2"><b>Step 2</b>Paste Client ID</div>
-        <div class="st-item" id="st3"><b>Step 3</b>Sign in &amp; Download</div>
-        <div class="st-item" id="st4"><b>Step 4</b>Copy to X4 Pro</div>
-      </div>
-
-      <div class="field">
-        <label for="redirectUri">1. Exact Redirect URI (paste into Spotify Dashboard)</label>
-        <div class="input-row">
-          <input id="redirectUri" type="text" readonly>
-          <button class="btn" id="copyRedirectBtn" type="button">Copy URI</button>
-        </div>
-        <span class="hint">Must match character-for-character, including <code class="inline">https://</code> and the trailing <code class="inline">/</code>.</span>
-      </div>
-
-      <div class="field">
-        <label for="clientId">2. Your Spotify App Client ID</label>
-        <div class="input-row">
-          <input id="clientId" type="text" placeholder="32-character Client ID from Spotify Dashboard" autocomplete="off" spellcheck="false">
-          <button class="btn btn-spotify" id="signInBtn" type="button">Sign in with Spotify</button>
-        </div>
-        <span id="clientIdHint" class="hint">Found in Spotify Developer Dashboard → Your App → Settings → Client ID. You do <strong>not</strong> need the Client Secret.</span>
-      </div>
-
-      <div id="statusAlert" class="alert" role="status" aria-live="polite"></div>
-
-      <div id="resultBox" class="result-box">
-        <h3>Your <code class="inline">spotify.txt</code> is ready!</h3>
-        <p>Download the file below and place it at <code class="inline">AppFiles/spotifyremote/spotify.txt</code> on your X4 Pro, then tap <strong>Refresh</strong> in the app.</p>
-        <pre id="filePreview" class="code-block"></pre>
-        <div class="btn-group">
-          <button class="btn btn-primary" id="downloadBtn" type="button">Download spotify.txt</button>
-          <button class="btn" id="copyFileBtn" type="button">Copy contents</button>
-          <button class="btn" id="toggleRevealBtn" type="button">Show token</button>
-          <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Full Tutorial Card -->
-    <section class="card subtle" id="tutorial">
-      <h2>Step-by-Step Setup Tutorial</h2>
-      <p class="lead">Follow these 4 quick steps once — after importing, your X4 Pro refreshes tokens automatically in the background.</p>
-
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div>
-            <h3>Create a free Spotify Developer App (~1 minute)</h3>
-            <ol>
-              <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a> and sign in with your <strong>Spotify Premium</strong> account.</li>
-              <li>Click <strong>Create app</strong>.</li>
-              <li>Enter any <strong>App name</strong> (e.g. <code class="inline">X4 Pro Spotify</code>) and <strong>App description</strong>.</li>
-              <li>In <strong>Redirect URIs</strong>, paste the exact URL from box #1 above (use <em>Copy URI</em>) and click <strong>Add</strong>.</li>
-              <li>Under <strong>Which API/SDKs are you planning to use?</strong>, tick <strong>Web API</strong>.</li>
-              <li>Accept Spotify's Developer Terms and click <strong>Save</strong>.</li>
-              <li>Go to <strong>Settings</strong> and copy your <strong>Client ID</strong> (ignore Client Secret — not needed).</li>
-            </ol>
+          <div class="hero-meta">
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Client ID only (PKCE S256)
+            </span>
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              No tokens leave your browser
+            </span>
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Auto-renews on X4 Pro
+            </span>
           </div>
         </div>
 
-        <div class="step">
-          <div class="step-num">2</div>
-          <div>
-            <h3>Generate &amp; download <code class="inline">spotify.txt</code></h3>
-            <ol>
-              <li>Paste your <strong>Client ID</strong> into box #2 above and click <strong>Sign in with Spotify</strong>.</li>
-              <li>Approve the permissions on Spotify's login screen (read-only library/history + playback control; never edits playlists or liked songs).</li>
-              <li>You will return to this page automatically — click <strong>Download spotify.txt</strong>.</li>
-            </ol>
+        <div class="device-stage" aria-hidden="true">
+          <div class="device-mock">
+            <div class="device-side-keys"><i></i><i></i></div>
+            <div class="device-screen">
+              <div class="mock-top">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span class="mock-pill">X4 Pro</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <div class="mock-art">
+                <span style="height:26%"></span>
+                <span style="height:56%"></span>
+                <span style="height:40%"></span>
+                <span style="height:78%"></span>
+                <span style="height:48%"></span>
+                <span style="height:90%"></span>
+                <span style="height:62%"></span>
+                <span style="height:35%"></span>
+                <span style="height:70%"></span>
+                <span style="height:44%"></span>
+              </div>
+              <div class="mock-title">Now Playing</div>
+              <div class="mock-artist">Synced Lyrics &middot; 4-Gray E-Ink</div>
+              <div class="mock-bar"><i></i></div>
+              <div class="mock-ctrls">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                <span class="mock-play">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- High-Visibility Spotify Premium Prerequisites Callout -->
+      <section class="premium-callout" aria-labelledby="prereq-heading">
+        <div class="premium-icon-box" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="prereq-heading">
+            Important: Spotify Premium Is Strictly Required
+            <span class="req-tag">Must Have</span>
+          </h2>
+          <p>
+            Before setting up your token, please note that <strong>Spotify Free accounts cannot control playback</strong>.
+            Spotify's official Web API rejects Play, Pause, Skip, Seek, Shuffle, Repeat, Volume, and Device Transfer requests with
+            <code class="inline">403 PREMIUM_REQUIRED</code> unless you sign in with an active <strong>Spotify Premium</strong> subscription.
+          </p>
+          <div class="prereq-grid">
+            <div class="prereq-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span><strong>Spotify Premium Account</strong> — Individual, Duo, Family, or Student Premium plan.</span>
+            </div>
+            <div class="prereq-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span><strong>Xteink X4 Pro + Wi-Fi</strong> — Running stock XTOS Licorice / Gancao firmware.</span>
+            </div>
+            <div class="prereq-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span><strong>Active Spotify Device</strong> — Phone, PC, or speaker running Spotify Connect.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Token Generator Card -->
+      <section class="card card-featured" id="generator" aria-labelledby="gen-heading">
+        <div class="card-header">
+          <h2 id="gen-heading">Generate your <code class="inline">spotify.txt</code></h2>
+          <p class="lead">
+            Add the Redirect URI below to your app in the
+            <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a>,
+            paste your <strong>Client ID</strong>, confirm your Premium account, and sign in.
+          </p>
+        </div>
+
+        <div class="stepper" aria-label="Setup progress">
+          <div class="st-item active" id="st1">
+            <div class="st-head">
+              <span>Step 1</span>
+              <span class="st-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            Copy Redirect URI
+          </div>
+          <div class="st-item" id="st2">
+            <div class="st-head">
+              <span>Step 2</span>
+              <span class="st-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            Paste Client ID
+          </div>
+          <div class="st-item" id="st3">
+            <div class="st-head">
+              <span>Step 3</span>
+              <span class="st-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            Sign in &amp; Download
+          </div>
+          <div class="st-item" id="st4">
+            <div class="st-head">
+              <span>Step 4</span>
+              <span class="st-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            Copy to X4 Pro
           </div>
         </div>
 
-        <div class="step">
-          <div class="step-num">3</div>
-          <div>
-            <h3>Put <code class="inline">spotify.txt</code> on your Xteink X4 Pro</h3>
-            <ul>
-              <li><strong>USB Mode (PC/Mac):</strong> Connect your X4 Pro via USB, open its MicroSD card, and copy <code class="inline">spotify.txt</code> to the exact path below (create the folders if they don't exist yet), then safely eject.</li>
-              <li><strong>Phone / Wi-Fi Transfer:</strong> If you used this page on your phone, send <code class="inline">spotify.txt</code> straight into <code class="inline">AppFiles/spotifyremote/</code>.</li>
-            </ul>
-            <pre class="tree-block">X4 Pro SD Card/
+        <div class="field">
+          <label for="redirectUri">1. Exact Redirect URI (paste into Spotify Dashboard)</label>
+          <div class="input-row">
+            <input id="redirectUri" type="text" readonly aria-describedby="redirectHint">
+            <button class="btn" id="copyRedirectBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+              <span>Copy URI</span>
+            </button>
+          </div>
+          <span id="redirectHint" class="hint">Must match character-for-character, including <code class="inline">https://</code> and the trailing <code class="inline">/</code>.</span>
+        </div>
+
+        <div class="field">
+          <label for="clientId">2. Your Spotify App Client ID</label>
+          <div class="input-row">
+            <input id="clientId" type="text" placeholder="Paste your 32-character Client ID" autocomplete="off" spellcheck="false" aria-describedby="clientIdHint">
+          </div>
+          <span id="clientIdHint" class="hint">Found in Spotify Developer Dashboard &rarr; Your App &rarr; Settings &rarr; Client ID. You do <strong>not</strong> need the Client Secret.</span>
+        </div>
+
+        <label class="premium-confirm" id="premiumConfirmBox" for="premiumConfirm">
+          <input id="premiumConfirm" type="checkbox">
+          <span class="premium-confirm-text">
+            <strong>I confirm I have a Spotify Premium account.</strong>
+            I understand that Spotify Free accounts cannot control playback, volume, or devices via Spotify's Web API.
+          </span>
+        </label>
+
+        <div class="btn-group" style="margin-top: 0;">
+          <button class="btn btn-spotify" id="signInBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+              <polyline points="10 17 15 12 10 7"/>
+              <line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+            Sign in with Spotify Premium
+          </button>
+        </div>
+
+        <div id="statusAlert" class="alert" role="alert" aria-live="polite" tabindex="-1"></div>
+
+        <div id="resultBox" class="result-box" aria-live="polite">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            Your <code class="inline">spotify.txt</code> is ready!
+          </h3>
+          <p>Download the file below and place it at <code class="inline">AppFiles/spotifyremote/spotify.txt</code> on your X4 Pro, then tap <strong>Refresh</strong> in the app.</p>
+          <pre id="filePreview" class="code-block"></pre>
+          <div class="btn-group">
+            <button class="btn btn-spotify" id="downloadBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Download spotify.txt
+            </button>
+            <button class="btn" id="copyFileBtn" type="button">Copy contents</button>
+            <button class="btn" id="toggleRevealBtn" type="button">Show token</button>
+            <button class="btn btn-ghost" id="clearBtn" type="button">Clear session</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full Setup Tutorial -->
+      <section class="card" id="tutorial" aria-labelledby="tut-heading">
+        <div class="card-header">
+          <h2 id="tut-heading">Step-by-Step Setup Tutorial</h2>
+          <p class="lead">Complete these 4 steps once. After importing, your X4 Pro automatically refreshes access tokens in the background.</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">01</div>
+            <div>
+              <h3>Create a Spotify Developer App (~1 minute)</h3>
+              <ol>
+                <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Developer Dashboard</a> and sign in with your <strong>Spotify Premium</strong> account.</li>
+                <li>Click <strong>Create app</strong>.</li>
+                <li>Enter any <strong>App name</strong> (e.g. <code class="inline">X4 Pro Spotify</code>) and <strong>App description</strong>.</li>
+                <li>In <strong>Redirect URIs</strong>, paste the exact URL from box #1 above (use <em>Copy URI</em>) and click <strong>Add</strong>.</li>
+                <li>Under <strong>Which API/SDKs are you planning to use?</strong>, tick <strong>Web API</strong>.</li>
+                <li>Accept Spotify's Developer Terms and click <strong>Save</strong>.</li>
+                <li>Open <strong>Settings</strong> and copy your <strong>Client ID</strong> (you do not need the Client Secret).</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">02</div>
+            <div>
+              <h3>Generate &amp; download <code class="inline">spotify.txt</code></h3>
+              <ol>
+                <li>Paste your <strong>Client ID</strong> into box #2 above, tick the <strong>Spotify Premium</strong> confirmation, and click <strong>Sign in with Spotify Premium</strong>.</li>
+                <li>Approve the permissions on Spotify's login screen (read-only library/history + playback control; never modifies your playlists or liked songs).</li>
+                <li>You will be redirected back here automatically &mdash; click <strong>Download spotify.txt</strong>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">03</div>
+            <div>
+              <h3>Copy <code class="inline">spotify.txt</code> to your Xteink X4 Pro</h3>
+              <ul>
+                <li><strong>USB Mode (PC/Mac):</strong> Connect your X4 Pro via USB, open its MicroSD card, and copy <code class="inline">spotify.txt</code> to the exact path below (create the folders if needed), then safely eject.</li>
+                <li><strong>Phone / Wi-Fi Transfer:</strong> If you generated the file on your phone, transfer <code class="inline">spotify.txt</code> into <code class="inline">AppFiles/spotifyremote/</code>.</li>
+              </ul>
+              <pre class="tree-block">X4 Pro SD Card/
 └── AppFiles/
     └── spotifyremote/
         └── spotify.txt   &lt;-- place file here</pre>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">04</div>
+            <div>
+              <h3>Open Spotify Remote &amp; tap Refresh</h3>
+              <ol>
+                <li>Ensure your X4 Pro is connected to <strong>Wi-Fi</strong>.</li>
+                <li>Launch <strong>Spotify Remote</strong> on your X4 Pro and tap <strong>Refresh</strong>.</li>
+                <li>The app securely imports your token into private storage and automatically deletes <code class="inline">AppFiles/spotifyremote/spotify.txt</code>.</li>
+                <li>Start Spotify on your phone, computer, or speaker &mdash; your X4 Pro is now in sync.</li>
+              </ol>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="step">
-          <div class="step-num">4</div>
-          <div>
-            <h3>Open Spotify Remote &amp; tap Refresh</h3>
-            <ol>
-              <li>Make sure your X4 Pro is connected to <strong>Wi-Fi</strong>.</li>
-              <li>Open <strong>Spotify Remote</strong> on your X4 Pro and tap <strong>Refresh</strong>.</li>
-              <li>The app securely imports your token into private storage and automatically deletes <code class="inline">AppFiles/spotifyremote/spotify.txt</code>.</li>
-              <li>Open Spotify on your phone, PC, or speaker and press Play — your X4 Pro is ready!</li>
-            </ol>
+      <!-- Features Overview -->
+      <section class="card" id="features" aria-labelledby="feat-heading">
+        <div class="card-header">
+          <h2 id="feat-heading">Built for the Xteink X4 Pro</h2>
+          <p class="lead">Designed specifically for the 480&times;800 e-ink screen and physical side keys.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feat">
+            <div class="feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            </div>
+            <h3>Now Playing &amp; E-Ink Art</h3>
+            <p>4-Gray HQ or 1-Bit Fast album covers that adapt cleanly to system Light &amp; Dark mode, plus a tappable seek bar.</p>
+          </div>
+          <div class="feat">
+            <div class="feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </div>
+            <h3>Tap-to-Seek Synced Lyrics</h3>
+            <p>Live lyrics via LRCLIB &mdash; tap any line in Synced or Manual section view to jump playback directly to that timestamp.</p>
+          </div>
+          <div class="feat">
+            <div class="feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <h3>Unified Cover-Card Browse</h3>
+            <p>Search songs, artists (Top 10 &amp; albums), albums, and playlists; inspect Up Next queue, Top Charts, and Recently Played.</p>
+          </div>
+          <div class="feat">
+            <div class="feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </div>
+            <h3>Volume, Devices &amp; Side Keys</h3>
+            <p>10-step volume bar, mute toggle, Spotify Connect device switcher, and physical side keys for track skip and paging.</p>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Features Overview -->
-    <section class="card subtle" id="features">
-      <h2>What Spotify Remote Can Do</h2>
-      <p class="lead">Built specifically for the Xteink X4 Pro's 480×800 e-ink display and physical side keys.</p>
-      <div class="features-grid">
-        <div class="feat">
-          <h3>Now Playing &amp; E-Ink Art</h3>
-          <p>4-Gray HQ or 1-Bit Fast album covers that automatically adapt to system Light &amp; Dark mode, plus a tappable seek bar.</p>
+      <!-- Troubleshooting & FAQ -->
+      <section class="card" id="faq" aria-labelledby="faq-heading">
+        <div class="card-header">
+          <h2 id="faq-heading">Troubleshooting &amp; FAQ</h2>
+          <p class="lead">Quick answers to the most common setup and playback questions.</p>
         </div>
-        <div class="feat">
-          <h3>Tap-to-Seek Synced Lyrics</h3>
-          <p>Live lyrics via LRCLIB — tap any line in Synced or Manual section view to jump playback straight to that timestamp.</p>
+
+        <div class="faq-list">
+          <details class="faq-highlight" open>
+            <summary>
+              <span>Why is Spotify Premium strictly required?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Spotify enforces this restriction on their official Web API servers. Any remote playback command &mdash; including Play, Pause, Next/Previous Track, Seek, Shuffle, Repeat, Volume, and Device Transfer &mdash; immediately fails with <code class="inline">403 PREMIUM_REQUIRED</code> on Free accounts. There is no workaround on Spotify Free.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              <span>Spotify says "INVALID_CLIENT: Invalid redirect URI"</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Verify that the Redirect URI saved in your Spotify Developer Dashboard matches box #1 <strong>exactly</strong>, including <code class="inline">https://</code> and the trailing <code class="inline">/</code>. Don't forget to click <strong>Save</strong> at the bottom of the Spotify Dashboard Settings page.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              <span>The app says "No active Spotify device"</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Spotify's API requires an awake Spotify Connect target. Open Spotify on your phone, computer, or smart speaker and play/pause a track, then tap <strong>Refresh</strong> or open the top-center <strong>Device</strong> selector on your X4 Pro.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              <span>Will my login expire?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Access tokens renew automatically every hour using your refresh token. If Spotify ever revokes your session (or after ~6 months of inactivity), simply return to this page to download a fresh <code class="inline">spotify.txt</code>.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              <span>Is this website safe? Where do my tokens go?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>This page is a static HTML file hosted on GitHub Pages with no backend server. It uses <strong>OAuth 2.0 PKCE</strong> (no Client Secret needed), communicates directly from your browser to <code class="inline">accounts.spotify.com</code>, and stores temporary redirect state only in <code class="inline">sessionStorage</code> until you finish or click Clear session.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              <span>Prefer an offline tool or manual .xtapp install?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Download <code class="inline">spotifyremote.xtapp</code> or the optional Windows helper <code class="inline">SpotifyLogin.exe</code> from <a href="https://github.com/chriskhros0126/x4-pro-spotify/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+            </div>
+          </details>
         </div>
-        <div class="feat">
-          <h3>Unified Cover-Card Browse</h3>
-          <p>Search songs, artists (Top 10 &amp; albums), albums, and playlists; inspect Up Next queue, Top Charts, and Recently Played.</p>
-        </div>
-        <div class="feat">
-          <h3>Volume, Devices &amp; Side Keys</h3>
-          <p>10-step volume bar, mute toggle, Spotify Connect device switcher, and physical side keys for skip/paging.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="card subtle" id="faq">
-      <h2>Troubleshooting &amp; FAQ</h2>
-
-      <details>
-        <summary>Spotify says "INVALID_CLIENT: Invalid redirect URI"</summary>
-        <p>Check that the Redirect URI saved in your Spotify Developer Dashboard matches box #1 <strong>exactly</strong>, including <code class="inline">https://</code> and the trailing <code class="inline">/</code>. Remember to click <strong>Save</strong> at the bottom of the Spotify Dashboard page.</p>
-      </details>
-
-      <details>
-        <summary>The app says "No active Spotify device"</summary>
-        <p>Spotify's API requires an awake Spotify Connect target. Open Spotify on your phone, computer, or speaker and start/pause a track, then tap <strong>Refresh</strong> or open the top-center <strong>Device</strong> selector on your X4 Pro.</p>
-      </details>
-
-      <details>
-        <summary>Why is Spotify Premium required?</summary>
-        <p>Spotify's official Web API returns <code class="inline">403 PREMIUM_REQUIRED</code> for Play, Pause, Skip, Seek, Shuffle, Repeat, Volume, and Device Transfer calls on free accounts.</p>
-      </details>
-
-      <details>
-        <summary>Will my login expire?</summary>
-        <p>Access tokens renew automatically every hour using your refresh token. If Spotify ever revokes the session (or after ~6 months of inactivity), just return here to download a fresh <code class="inline">spotify.txt</code>.</p>
-      </details>
-
-      <details>
-        <summary>Is this website safe? Where do my tokens go?</summary>
-        <p>This page is a static HTML file hosted on GitHub Pages with no backend. It uses <strong>OAuth 2.0 PKCE</strong> (no Client Secret needed), talks directly from your browser to <code class="inline">accounts.spotify.com</code>, and stores temporary redirect state only in <code class="inline">sessionStorage</code> until you finish or click Clear.</p>
-      </details>
-
-      <details>
-        <summary>Prefer an offline tool or manual `.xtapp` install?</summary>
-        <p>Grab <code class="inline">spotifyremote.xtapp</code> or the optional Windows helper <code class="inline">SpotifyLogin.exe</code> from <a href="https://github.com/chriskhros0126/x4-pro-spotify/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
-      </details>
-    </section>
+      </section>
+    </main>
 
     <footer>
-      <p>
-        Open-source on <a href="https://github.com/chriskhros0126/x4-pro-spotify" target="_blank" rel="noopener">GitHub</a> ·
-        Not affiliated with Spotify AB or Xteink.
-      </p>
+      <div>Open-source project &middot; Not affiliated with Spotify AB or Xteink.</div>
+      <div class="footer-links">
+        <a href="https://github.com/chriskhros0126/x4-pro-spotify" target="_blank" rel="noopener">Source on GitHub</a>
+        <a href="https://github.com/chriskhros0126/x4-pro-spotify/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify Dashboard</a>
+      </div>
     </footer>
   </div>
 
@@ -893,12 +1515,15 @@
       var STORAGE_KEYS = {
         clientId: 'x4_spotify_client_id',
         verifier: 'x4_spotify_pkce_verifier',
-        state: 'x4_spotify_oauth_state'
+        state: 'x4_spotify_oauth_state',
+        theme: 'x4_spotify_theme'
       };
 
       var redirectInput = document.getElementById('redirectUri');
       var clientIdInput = document.getElementById('clientId');
       var clientIdHint = document.getElementById('clientIdHint');
+      var premiumConfirm = document.getElementById('premiumConfirm');
+      var premiumConfirmBox = document.getElementById('premiumConfirmBox');
       var copyRedirectBtn = document.getElementById('copyRedirectBtn');
       var signInBtn = document.getElementById('signInBtn');
       var statusAlert = document.getElementById('statusAlert');
@@ -908,6 +1533,8 @@
       var copyFileBtn = document.getElementById('copyFileBtn');
       var toggleRevealBtn = document.getElementById('toggleRevealBtn');
       var clearBtn = document.getElementById('clearBtn');
+      var themeToggle = document.getElementById('themeToggle');
+      var themeIcon = document.getElementById('themeIcon');
 
       var stepEls = [
         document.getElementById('st1'),
@@ -920,6 +1547,31 @@
       var revealToken = false;
       var copiedUri = false;
       var downloadedFile = false;
+
+      /* Theme handling (defaults to OLED Dark per design system) */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch (_e) {}
+        if (theme === 'light') {
+          themeToggle.setAttribute('aria-label', 'Switch to dark mode');
+          themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+        } else {
+          themeToggle.setAttribute('aria-label', 'Switch to light mode');
+          themeIcon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+        }
+      }
+
+      var savedTheme = 'dark';
+      try {
+        var stored = localStorage.getItem(STORAGE_KEYS.theme);
+        if (stored === 'light' || stored === 'dark') savedTheme = stored;
+      } catch (_e) {}
+      applyTheme(savedTheme);
+
+      themeToggle.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme') || 'dark';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
 
       function setStepper(activeIdx) {
         for (var i = 0; i < stepEls.length; i++) {
@@ -944,7 +1596,7 @@
         return url;
       }
 
-      function showStatus(msg, kind) {
+      function showStatus(msg, kind, focusAlert) {
         if (!msg) {
           statusAlert.className = 'alert';
           statusAlert.textContent = '';
@@ -952,6 +1604,9 @@
         }
         statusAlert.className = 'alert show ' + (kind || 'info');
         statusAlert.textContent = msg;
+        if (focusAlert) {
+          statusAlert.focus();
+        }
       }
 
       function randomString(len) {
@@ -983,20 +1638,31 @@
       function validateClientIdLive() {
         var raw = clientIdInput.value.trim();
         var clean = sanitizeVal(raw);
+        clientIdInput.classList.remove('invalid');
         if (!clean) {
           clientIdHint.className = 'hint';
-          clientIdHint.innerHTML = 'Found in Spotify Developer Dashboard → Your App → Settings → Client ID. You do <strong>not</strong> need the Client Secret.';
+          clientIdHint.innerHTML = 'Found in Spotify Developer Dashboard &rarr; Your App &rarr; Settings &rarr; Client ID. You do <strong>not</strong> need the Client Secret.';
         } else if (/^https?:\/\//i.test(clean)) {
+          clientIdInput.classList.add('invalid');
           clientIdHint.className = 'hint warn';
           clientIdHint.textContent = 'That looks like a URL — paste the 32-character Client ID from Spotify Dashboard Settings instead.';
         } else if (!/^[a-fA-F0-9]{32}$/.test(clean)) {
           clientIdHint.className = 'hint';
           clientIdHint.textContent = 'Spotify Client IDs are usually 32 hex characters (currently ' + clean.length + ' chars). Double-check before signing in.';
         } else {
-          clientIdHint.className = 'hint';
-          clientIdHint.textContent = 'Looks like a valid Spotify Client ID — ready to sign in.';
+          clientIdHint.className = 'hint ok';
+          clientIdHint.textContent = 'Valid 32-character Spotify Client ID detected.';
         }
         updateProgress();
+      }
+
+      function updatePremiumBoxStyle() {
+        premiumConfirmBox.classList.remove('error');
+        if (premiumConfirm.checked) {
+          premiumConfirmBox.classList.add('checked');
+        } else {
+          premiumConfirmBox.classList.remove('checked');
+        }
       }
 
       function formatFileContent(creds, masked) {
@@ -1023,12 +1689,13 @@
       async function copyText(text, btn, doneLabel) {
         try {
           await navigator.clipboard.writeText(text);
-          var prev = btn.textContent;
-          btn.textContent = doneLabel;
-          setTimeout(function () { btn.textContent = prev; }, 1600);
+          var labelEl = btn.querySelector('span') || btn;
+          var prev = labelEl.textContent;
+          labelEl.textContent = doneLabel;
+          setTimeout(function () { labelEl.textContent = prev; }, 1600);
           return true;
         } catch (_e) {
-          showStatus('Clipboard copy was blocked by your browser. Please select and copy manually.', 'err');
+          showStatus('Clipboard copy was blocked by your browser. Please select and copy manually.', 'err', true);
           return false;
         }
       }
@@ -1051,18 +1718,25 @@
 
       async function startLogin() {
         if (!window.crypto || !window.crypto.subtle) {
-          showStatus('This page requires HTTPS (Web Crypto API) to run Spotify PKCE sign-in.', 'err');
+          showStatus('This page requires HTTPS (Web Crypto API) to run Spotify PKCE sign-in.', 'err', true);
           return;
         }
         var cid = sanitizeVal(clientIdInput.value);
         if (!cid || cid.length < 16 || /^https?:\/\//i.test(cid)) {
-          showStatus('Please enter a valid Spotify Client ID first.', 'err');
+          clientIdInput.classList.add('invalid');
+          showStatus('Please enter a valid 32-character Spotify Client ID first.', 'err', false);
           clientIdInput.focus();
+          return;
+        }
+        if (!premiumConfirm.checked) {
+          premiumConfirmBox.classList.add('error');
+          showStatus('Please confirm you are using a Spotify Premium account — Free accounts are blocked by Spotify\'s Web API.', 'err', false);
+          premiumConfirm.focus();
           return;
         }
 
         signInBtn.disabled = true;
-        showStatus('Redirecting to Spotify sign-in...', 'info');
+        showStatus('Redirecting to Spotify sign-in...', 'info', false);
 
         try {
           var verifier = randomString(64);
@@ -1086,7 +1760,7 @@
           window.location.href = 'https://accounts.spotify.com/authorize?' + params.toString();
         } catch (err) {
           signInBtn.disabled = false;
-          showStatus('Could not start Spotify sign-in: ' + (err && err.message ? err.message : String(err)), 'err');
+          showStatus('Could not start Spotify sign-in: ' + (err && err.message ? err.message : String(err)), 'err', true);
         }
       }
 
@@ -1106,23 +1780,28 @@
         sessionStorage.removeItem(STORAGE_KEYS.state);
         sessionStorage.removeItem(STORAGE_KEYS.verifier);
 
-        if (cid) clientIdInput.value = cid;
+        if (cid) {
+          clientIdInput.value = cid;
+          validateClientIdLive();
+        }
+        premiumConfirm.checked = true;
+        updatePremiumBoxStyle();
 
         if (errParam) {
-          showStatus('Spotify authorization was cancelled or denied (' + errParam + ').', 'err');
+          showStatus('Spotify authorization was cancelled or denied (' + errParam + ').', 'err', true);
           return;
         }
         if (!expectedState || returnedState !== expectedState) {
-          showStatus('Security check failed (OAuth state mismatch). Please click Sign in with Spotify again.', 'err');
+          showStatus('Security check failed (OAuth state mismatch). Please click Sign in with Spotify Premium again.', 'err', true);
           return;
         }
         if (!cid || !verifier) {
-          showStatus('Session expired during sign-in. Please re-enter your Client ID and try again.', 'err');
+          showStatus('Session expired during sign-in. Please re-enter your Client ID and try again.', 'err', true);
           return;
         }
 
         signInBtn.disabled = true;
-        showStatus('Exchanging authorization code for your refresh token...', 'info');
+        showStatus('Exchanging authorization code for your refresh token...', 'info', false);
 
         try {
           var body = new URLSearchParams({
@@ -1155,9 +1834,9 @@
           revealToken = false;
           downloadedFile = false;
           renderResult();
-          showStatus('Success! Click "Download spotify.txt" below and copy it to AppFiles/spotifyremote/spotify.txt on your X4 Pro.', 'ok');
+          showStatus('Success! Click "Download spotify.txt" below and copy it to AppFiles/spotifyremote/spotify.txt on your X4 Pro.', 'ok', false);
         } catch (err) {
-          showStatus('Token exchange failed: ' + (err && err.message ? err.message : String(err)), 'err');
+          showStatus('Token exchange failed: ' + (err && err.message ? err.message : String(err)), 'err', true);
         } finally {
           signInBtn.disabled = false;
         }
@@ -1179,6 +1858,7 @@
         }
       });
       clientIdInput.addEventListener('input', validateClientIdLive);
+      premiumConfirm.addEventListener('change', updatePremiumBoxStyle);
       signInBtn.addEventListener('click', startLogin);
       clientIdInput.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') startLogin();
@@ -1201,9 +1881,11 @@
         sessionStorage.removeItem(STORAGE_KEYS.verifier);
         sessionStorage.removeItem(STORAGE_KEYS.state);
         clientIdInput.value = '';
+        premiumConfirm.checked = false;
+        updatePremiumBoxStyle();
         validateClientIdLive();
         renderResult();
-        showStatus('Cleared saved session data.', 'info');
+        showStatus('Cleared saved session data.', 'info', false);
       });
 
       handleCallback();

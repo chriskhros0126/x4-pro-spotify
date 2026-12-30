@@ -36,7 +36,7 @@ function M.draw(g, W, H, C)
 
   local steps = {
     { text = '1. Open this link on your phone or PC:', bold = false },
-    { text = '   chriskhros0126.github.io/x4-pro-spotify', bold = true },
+    { text = '   https://tinyurl.com/k3yfsdv4', bold = true },
     { text = '2. Sign in, download spotify.txt, and copy to:', bold = false },
     { text = '   ' .. U.files_dir() .. '/spotify.txt', bold = true },
     { text = '3. Turn Wi-Fi on and tap Refresh below.', bold = false },
